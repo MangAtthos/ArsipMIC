@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="micGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="50%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+  <!-- Background Shield/Badge -->
+  <rect width="200" height="200" rx="40" fill="url(#micGrad)"/>
+  <!-- Decorative Ring -->
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="6,4" opacity="0.4"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+  <!-- Islamic Dome & Star Element -->
+  <path d="M100 42 C85 62 70 78 70 98 C70 115 83 128 100 128 C117 128 130 115 130 98 C130 78 115 62 100 42 Z" fill="#ffffff" opacity="0.95"/>
+  <path d="M100 55 C89 71 78 84 78 100 C78 112 88 122 100 122 C112 122 122 112 122 100 C122 84 111 71 100 55 Z" fill="#0f766e"/>
+  <!-- Open Book (Qur'an / Education) -->
+  <path d="M72 116 Q100 124 100 138 Q100 124 128 116 L128 142 Q100 150 100 162 Q100 150 72 142 Z" fill="url(#goldGrad)"/>
+  <path d="M100 138 L100 162" stroke="#ffffff" stroke-width="2"/>
+  <!-- Text MIC -->
+  <text x="100" y="105" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-size="20" fill="#ffffff" text-anchor="middle" letter-spacing="1">MIC</text>
+  <text x="100" y="180" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="700" font-size="11" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">SURYANATA</text>
+</svg>
