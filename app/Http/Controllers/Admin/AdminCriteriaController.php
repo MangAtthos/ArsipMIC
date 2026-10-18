@@ -50,7 +50,7 @@ class AdminCriteriaController extends Controller
     public function update(Request $request, Criteria $criteria): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => 'required|string|max:20|unique:criterias,code,' . $criteria->id,
+            'code' => 'required|string|max:20|unique:criterias,code,'.$criteria->id,
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'order_index' => 'required|integer',

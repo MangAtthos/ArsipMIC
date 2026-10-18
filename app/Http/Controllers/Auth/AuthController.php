@@ -3,9 +3,15 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminNewGuruRegistrationMail;
+use App\Mail\GuruRegistrationPendingMail;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -40,24 +46,25 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
-            
-            if ($user->isGuru() && !$user->isActive()) {
+
+            if ($user->isGuru() && ! $user->isActive()) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
+
                 return back()->withErrors([
                     'username' => 'Akun belum di-ACC oleh Admin.',
                 ])->onlyInput('username');
             }
 
             $request->session()->regenerate();
-            
+
             if ($user->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'))
-                    ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+                    ->with('success', 'Selamat datang kembali, '.$user->name.'!');
             } else {
                 return redirect()->intended(route('guru.dashboard'))
-                    ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+                    ->with('success', 'Selamat datang kembali, '.$user->name.'!');
             }
         }
 
@@ -106,16 +113,28 @@ class AuthController extends Controller
             $ktpPath = $request->file('ktp_photo')->store('ktp_photos', 'public');
         }
 
-        \App\Models\User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'username' => $validated['username'],
             'nik' => $validated['nik'],
             'ktp_photo_path' => $ktpPath,
             'email' => $validated['email'],
-            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'password' => Hash::make($validated['password']),
             'role' => 'guru',
             'status_akun' => 'pending',
         ]);
+
+        // Kirim email notifikasi secara otomatis
+        try {
+            Mail::to($user->email)->send(new GuruRegistrationPendingMail($user));
+
+            $adminRecipient = config('mail.from.address');
+            if ($adminRecipient) {
+                Mail::to($adminRecipient)->send(new AdminNewGuruRegistrationMail($user));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email pendaftaran guru: '.$e->getMessage());
+        }
 
         return redirect()->route('register.pending');
     }

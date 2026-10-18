@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Mahasantri & Kesiswaan',
                 'description' => 'Sistem seleksi santri baru, pembinaan kedisiplinan, tahfidz, dan kegiatan ekstrakurikuler',
                 'order_index' => 3,
-            ]
+            ],
         ];
 
         $criteriaMap = [];
@@ -81,13 +81,14 @@ class DatabaseSeeder extends Seeder
             $pdf .= "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n";
             $streamContent = "BT /F1 20 Tf 50 720 Td (PONDOK PESANTREN MIC SURYANATA SAMARINDA) Tj ET\n";
             $streamContent .= "BT /F1 14 Tf 50 690 Td (REPOSITORI AKREDITASI RESMI) Tj ET\n";
-            $streamContent .= "BT /F1 12 Tf 50 650 Td (Judul Dokumen: " . $cleanTitle . ") Tj ET\n";
+            $streamContent .= 'BT /F1 12 Tf 50 650 Td (Judul Dokumen: '.$cleanTitle.") Tj ET\n";
             $streamContent .= "BT /F1 10 Tf 50 620 Td (Status: Terverifikasi oleh Tim Penjaminan Mutu Internal) Tj ET\n";
-            $streamContent .= "BT /F1 10 Tf 50 600 Td (Tanggal Generate: " . date('d F Y') . ") Tj ET\n";
+            $streamContent .= 'BT /F1 10 Tf 50 600 Td (Tanggal Generate: '.date('d F Y').") Tj ET\n";
             $streamLen = strlen($streamContent);
-            $pdf .= "4 0 obj << /Length " . $streamLen . " >> stream\n" . $streamContent . "endstream endobj\n";
+            $pdf .= '4 0 obj << /Length '.$streamLen." >> stream\n".$streamContent."endstream endobj\n";
             $pdf .= "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n";
             $pdf .= "xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000244 00000 n \n0000000450 00000 n \ntrailer << /Size 6 /Root 1 0 R >>\nstartxref\n550\n%%EOF";
+
             return $pdf;
         };
 
@@ -111,8 +112,8 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($documentsData as $idx => $doc) {
-            $fileName = 'sample_doc_' . ($idx + 1) . '.pdf';
-            $filePath = 'documents/' . $fileName;
+            $fileName = 'sample_doc_'.($idx + 1).'.pdf';
+            $filePath = 'documents/'.$fileName;
 
             // Generate physical sample PDF in storage/app/private/documents/
             $content = $generateSamplePdf($doc['title']);

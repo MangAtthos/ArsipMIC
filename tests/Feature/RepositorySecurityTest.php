@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\AccessToken;
 use App\Models\Document;
 use App\Models\User;
-use Carbon\Carbon;
 use Tests\TestCase;
 
 class RepositorySecurityTest extends TestCase
@@ -28,7 +27,7 @@ class RepositorySecurityTest extends TestCase
     {
         $unlockedDoc = Document::where('is_locked', false)->first();
         if ($unlockedDoc) {
-            $response = $this->get('/document/stream/' . $unlockedDoc->id);
+            $response = $this->get('/document/stream/'.$unlockedDoc->id);
             $response->assertStatus(200);
             $response->assertHeader('Content-Type', 'application/pdf');
         }
@@ -41,7 +40,7 @@ class RepositorySecurityTest extends TestCase
     {
         $lockedDoc = Document::where('is_locked', true)->first();
         if ($lockedDoc) {
-            $response = $this->get('/document/stream/' . $lockedDoc->id);
+            $response = $this->get('/document/stream/'.$lockedDoc->id);
             $response->assertStatus(403);
             $response->assertSee('Akses Berkas Dibatasi');
         }
@@ -56,7 +55,7 @@ class RepositorySecurityTest extends TestCase
         $token = AccessToken::active()->first();
 
         if ($lockedDoc && $token) {
-            $response = $this->get('/document/stream/' . $lockedDoc->id . '?token=' . $token->token);
+            $response = $this->get('/document/stream/'.$lockedDoc->id.'?token='.$token->token);
             $response->assertStatus(200);
             $response->assertHeader('Content-Type', 'application/pdf');
         }
@@ -71,7 +70,7 @@ class RepositorySecurityTest extends TestCase
         $expiredToken = AccessToken::where('expires_at', '<', now())->first();
 
         if ($lockedDoc && $expiredToken) {
-            $response = $this->get('/document/stream/' . $lockedDoc->id . '?token=' . $expiredToken->token);
+            $response = $this->get('/document/stream/'.$lockedDoc->id.'?token='.$expiredToken->token);
             $response->assertStatus(403);
         }
     }

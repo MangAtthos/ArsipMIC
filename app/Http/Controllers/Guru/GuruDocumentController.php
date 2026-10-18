@@ -24,7 +24,7 @@ class GuruDocumentController extends Controller
             $search = trim($request->get('q'));
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -61,7 +61,7 @@ class GuruDocumentController extends Controller
         ]);
 
         $file = $request->file('pdf_file');
-        $hashedName = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+        $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
         $filePath = $file->storeAs('documents', $hashedName, 'local');
 
         Document::create([
@@ -116,12 +116,12 @@ class GuruDocumentController extends Controller
 
         if ($request->hasFile('pdf_file')) {
             $file = $request->file('pdf_file');
-            
+
             if (Storage::disk('local')->exists($document->file_path)) {
                 Storage::disk('local')->delete($document->file_path);
             }
 
-            $hashedName = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+            $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
             $data['file_path'] = $file->storeAs('documents', $hashedName, 'local');
         }
 

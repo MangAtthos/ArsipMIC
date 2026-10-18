@@ -8,6 +8,7 @@ use App\Models\Criteria;
 use App\Models\Document;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -25,7 +26,7 @@ class AdminDocumentController extends Controller
             $search = trim($request->get('q'));
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -68,11 +69,11 @@ class AdminDocumentController extends Controller
         ]);
 
         $file = $request->file('pdf_file');
-        $hashedName = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+        $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
         $filePath = $file->storeAs('documents', $hashedName, 'local');
 
         Document::create([
-            'user_id' => \Illuminate\Support\Facades\Auth::id(),
+            'user_id' => Auth::id(),
             'title' => $validated['title'],
             'criteria_id' => $validated['criteria_id'],
             'category_id' => $validated['category_id'],
@@ -122,13 +123,13 @@ class AdminDocumentController extends Controller
         // If a new PDF file is uploaded, replace the old physical file
         if ($request->hasFile('pdf_file')) {
             $file = $request->file('pdf_file');
-            
+
             // Delete old file if exists
             if (Storage::disk('local')->exists($document->file_path)) {
                 Storage::disk('local')->delete($document->file_path);
             }
 
-            $hashedName = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+            $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
             $data['file_path'] = $file->storeAs('documents', $hashedName, 'local');
         }
 

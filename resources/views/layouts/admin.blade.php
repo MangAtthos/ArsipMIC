@@ -60,18 +60,18 @@
         <aside class="w-full lg:w-72 text-slate-800 lg:min-h-screen flex flex-col justify-between border-r border-teal-200/80 shrink-0 shadow-sm" style="background: linear-gradient(180deg, #48D1CC 0%, #7de2de 20%, #b8f0ed 45%, #e6faf9 72%, #ffffff 100%);">
             <div>
                 <!-- Brand Header -->
-                <div class="h-20 flex items-center gap-3.5 px-6 border-b border-teal-700/15 bg-white/25 backdrop-blur-xs">
+                <div class="min-h-[80px] py-3.5 flex items-center gap-3 px-5 border-b border-teal-700/15 bg-white/25 backdrop-blur-xs">
                     <img src="{{ asset('images/logo-mic.png') }}" 
                          onerror="this.onerror=null; this.src='{{ asset('images/logo-placeholder.svg') }}';" 
                          alt="Logo MIC" 
                          class="h-10 w-10 shrink-0 object-contain rounded-xl p-0.5 bg-white border border-teal-300 shadow-xs"
                          style="width: 40px; height: 40px; max-width: 40px; max-height: 40px; object-fit: contain;">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-950">Admin Dashboard</span>
-                        <h2 class="text-sm font-extrabold text-slate-900 tracking-tight leading-none">
-                            SIARSIP MIC
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-950 block">Admin Dashboard</span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight leading-tight">
+                            ARSIP MIC SAMARINDA
                         </h2>
-                        <span class="text-[11px] text-teal-950 font-medium">Suryanata Samarinda</span>
+                        <span class="text-[9.5px] text-teal-950 font-bold tracking-tight block truncate" title="PONPES MUSLIMIN INDONESIA CENTER">PONPES MUSLIMIN INDONESIA CENTER</span>
                     </div>
                 </div>
 

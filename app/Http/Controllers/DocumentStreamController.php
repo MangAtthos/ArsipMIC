@@ -30,7 +30,7 @@ class DocumentStreamController extends Controller
             }
 
             // 2. Check token in query parameter (e.g. ?token=MIC-XXXX)
-            if (!$isAuthorized && $request->filled('token')) {
+            if (! $isAuthorized && $request->filled('token')) {
                 $tokenStr = strtoupper(trim($request->query('token')));
                 $token = AccessToken::where('token', $tokenStr)->first();
                 if ($token && $token->isValid()) {
@@ -38,10 +38,10 @@ class DocumentStreamController extends Controller
                     // Record usage if not already recorded in this request
                     $token->increment('used_count');
                     $token->update(['last_used_at' => now()]);
-                    
+
                     // Also store into session
                     $authorized = $request->session()->get('authorized_tokens', []);
-                    if (!in_array($token->token, $authorized)) {
+                    if (! in_array($token->token, $authorized)) {
                         $authorized[] = $token->token;
                         $request->session()->put('authorized_tokens', $authorized);
                     }
@@ -49,9 +49,9 @@ class DocumentStreamController extends Controller
             }
 
             // 3. Check active tokens stored in session
-            if (!$isAuthorized && $request->session()->has('authorized_tokens')) {
+            if (! $isAuthorized && $request->session()->has('authorized_tokens')) {
                 $authorizedSessionTokens = (array) $request->session()->get('authorized_tokens', []);
-                if (!empty($authorizedSessionTokens)) {
+                if (! empty($authorizedSessionTokens)) {
                     $validCount = AccessToken::whereIn('token', $authorizedSessionTokens)
                         ->where('is_revoked', false)
                         ->where('expires_at', '>', now())
@@ -63,16 +63,16 @@ class DocumentStreamController extends Controller
             }
 
             // If unauthorized, return 403 with friendly page or message
-            if (!$isAuthorized) {
+            if (! $isAuthorized) {
                 return response()->view('errors.document-locked', [
                     'document' => $document,
-                    'message' => 'Dokumen ini diproteksi ketat oleh Pesantren. Anda memerlukan Token Akses Asesor yang valid dan belum kedaluwarsa untuk membuka berkas ini.'
+                    'message' => 'Dokumen ini diproteksi ketat oleh Pesantren. Anda memerlukan Token Akses Asesor yang valid dan belum kedaluwarsa untuk membuka berkas ini.',
                 ], 403);
             }
         }
 
         // Verify physical file exists in private disk
-        if (!Storage::disk('local')->exists($document->file_path)) {
+        if (! Storage::disk('local')->exists($document->file_path)) {
             abort(404, 'Berkas fisik dokumen tidak ditemukan di penyimpanan server.');
         }
 
@@ -82,7 +82,7 @@ class DocumentStreamController extends Controller
 
         $fileSize = Storage::disk('local')->size($document->file_path);
         $mimeType = $document->mime_type ?: 'application/pdf';
-        $safeFileName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $document->title) . '.pdf';
+        $safeFileName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $document->title).'.pdf';
 
         // Stream file directly with security headers
         return new StreamedResponse(function () use ($document) {
@@ -95,7 +95,7 @@ class DocumentStreamController extends Controller
             }
         }, 200, [
             'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="' . $safeFileName . '"',
+            'Content-Disposition' => 'inline; filename="'.$safeFileName.'"',
             'Content-Length' => $fileSize,
             'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
             'Pragma' => 'no-cache',
@@ -111,7 +111,7 @@ class DocumentStreamController extends Controller
     {
         $document = Document::findOrFail($id);
 
-        if ($document->is_locked && !Auth::check()) {
+        if ($document->is_locked && ! Auth::check()) {
             $tokenStr = strtoupper(trim($request->query('token', '')));
             $hasValidToken = false;
 
@@ -124,14 +124,14 @@ class DocumentStreamController extends Controller
 
                     // Store token into session to unlock ALL documents for this session
                     $authorized = (array) $request->session()->get('authorized_tokens', []);
-                    if (!in_array($token->token, $authorized)) {
+                    if (! in_array($token->token, $authorized)) {
                         $authorized[] = $token->token;
                         $request->session()->put('authorized_tokens', $authorized);
                     }
                 }
             }
 
-            if (!$hasValidToken && $request->session()->has('authorized_tokens')) {
+            if (! $hasValidToken && $request->session()->has('authorized_tokens')) {
                 $authorized = (array) $request->session()->get('authorized_tokens', []);
                 $hasValidToken = AccessToken::whereIn('token', $authorized)
                     ->where('is_revoked', false)
@@ -139,15 +139,15 @@ class DocumentStreamController extends Controller
                     ->exists();
             }
 
-            if (!$hasValidToken) {
+            if (! $hasValidToken) {
                 return response()->view('errors.document-locked', [
                     'document' => $document,
-                    'message' => 'Dokumen terkunci. Masukkan token akses yang sah untuk mengunduh.'
+                    'message' => 'Dokumen terkunci. Masukkan token akses yang sah untuk mengunduh.',
                 ], 403);
             }
         }
 
-        if (!Storage::disk('local')->exists($document->file_path)) {
+        if (! Storage::disk('local')->exists($document->file_path)) {
             abort(404, 'Berkas fisik dokumen tidak ditemukan.');
         }
 
@@ -155,7 +155,7 @@ class DocumentStreamController extends Controller
         SiteStatistic::incrementStat('total_document_downloads');
 
         $fileSize = Storage::disk('local')->size($document->file_path);
-        $safeFileName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $document->title) . '.pdf';
+        $safeFileName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $document->title).'.pdf';
 
         return new StreamedResponse(function () use ($document) {
             $stream = Storage::disk('local')->readStream($document->file_path);
@@ -167,7 +167,7 @@ class DocumentStreamController extends Controller
             }
         }, 200, [
             'Content-Type' => $document->mime_type ?: 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $safeFileName . '"',
+            'Content-Disposition' => 'attachment; filename="'.$safeFileName.'"',
             'Content-Length' => $fileSize,
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',

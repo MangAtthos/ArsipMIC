@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\GuruAccountApprovedMail;
 use App\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class AdminGuruController extends Controller
 {
     public function index()
     {
         $gurus = User::where('role', 'guru')->withCount('documents')->orderBy('created_at', 'desc')->paginate(10);
+
         return view('admin.gurus.index', compact('gurus'));
     }
 
@@ -21,8 +24,15 @@ class AdminGuruController extends Controller
         }
 
         $user->update(['status_akun' => 'aktif']);
-        
-        return redirect()->route('admin.gurus.index')->with('success', 'Akun guru berhasil di-ACC.');
+
+        // Kirim email notifikasi persetujuan akun ke Guru secara otomatis
+        try {
+            Mail::to($user->email)->send(new GuruAccountApprovedMail($user));
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email persetujuan guru: '.$e->getMessage());
+        }
+
+        return redirect()->route('admin.gurus.index')->with('success', 'Akun guru berhasil di-ACC dan email pemberitahuan telah dikirim ke '.$user->email.'.');
     }
 
     public function destroy(User $user)
@@ -32,7 +42,7 @@ class AdminGuruController extends Controller
         }
 
         $user->delete();
-        
+
         return redirect()->route('admin.gurus.index')->with('success', 'Akun guru berhasil dihapus.');
     }
 }

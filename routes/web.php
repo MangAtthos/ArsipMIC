@@ -4,8 +4,11 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCriteriaController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDocumentController;
-use App\Http\Controllers\DocumentStreamController;
+use App\Http\Controllers\Admin\AdminGuruController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\DocumentStreamController;
+use App\Http\Controllers\Guru\GuruDashboardController;
+use App\Http\Controllers\Guru\GuruDocumentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -52,9 +55,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
 
     // Kelola Guru (Admin Use Case)
-    Route::get('/gurus', [\App\Http\Controllers\Admin\AdminGuruController::class, 'index'])->name('gurus.index');
-    Route::patch('/gurus/{user}/acc', [\App\Http\Controllers\Admin\AdminGuruController::class, 'acc'])->name('gurus.acc');
-    Route::delete('/gurus/{user}', [\App\Http\Controllers\Admin\AdminGuruController::class, 'destroy'])->name('gurus.destroy');
+    Route::get('/gurus', [AdminGuruController::class, 'index'])->name('gurus.index');
+    Route::patch('/gurus/{user}/acc', [AdminGuruController::class, 'acc'])->name('gurus.acc');
+    Route::delete('/gurus/{user}', [AdminGuruController::class, 'destroy'])->name('gurus.destroy');
 });
 
 /*
@@ -64,9 +67,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 */
 Route::prefix('guru')->name('guru.')->middleware(['auth'])->group(function () {
     // Dashboard
-    Route::get('/', [\App\Http\Controllers\Guru\GuruDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [\App\Http\Controllers\Guru\GuruDashboardController::class, 'index']);
+    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [GuruDashboardController::class, 'index']);
 
     // Document Management (Guru Use Case: Kelola Dokumen Milik)
-    Route::resource('documents', \App\Http\Controllers\Guru\GuruDocumentController::class);
+    Route::resource('documents', GuruDocumentController::class);
 });
