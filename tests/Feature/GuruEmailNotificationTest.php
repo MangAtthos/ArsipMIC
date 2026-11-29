@@ -4,115 +4,137 @@ namespace Tests\Feature;
 
 use App\Mail\AdminNewGuruRegistrationMail;
 use App\Mail\GuruAccountApprovedMail;
-use App\Mail\GuruRegistrationPendingMail;
+use App\Mail\GuruVerificationCodeMail;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class GuruEmailNotificationTest extends TestCase
 {
-    public function test_guru_registration_triggers_pending_email_to_guru_and_notification_to_admin(): void
+    public function test_guru_registration_sends_verification_code_email_and_redirects_to_verification_page(): void
     {
         Mail::fake();
-        Storage::fake('public');
-
-        // Pastikan ada admin di database
-        $admin = User::firstOrCreate(
-            ['username' => 'admin_test_mail'],
-            [
-                'name' => 'Admin Penguji',
-                'email' => 'admin.test@mic-suryanata.sch.id',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'status_akun' => 'aktif',
-            ]
-        );
 
         $testEmail = 'ustadz.ahmad.'.time().'@example.com';
         $testUsername = 'ustadz_'.time();
-        $testNik = substr(str_pad(time(), 16, '3201', STR_PAD_LEFT), 0, 16);
+        $testPhone = '081234567890';
 
         $response = $this->post(route('register.submit'), [
             'name' => 'Ustadz Ahmad Fauzi, S.Pd.I',
             'username' => $testUsername,
-            'nik' => $testNik,
-            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
+            'phone' => $testPhone,
             'email' => $testEmail,
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('register.pending'));
+        $response->assertRedirect(route('register.verify'));
 
-        // Verifikasi User tersimpan dengan status 'pending'
+        // Verifikasi User tersimpan dengan status 'pending' dan kode verifikasi 6 digit
         $guru = User::where('email', $testEmail)->first();
         $this->assertNotNull($guru);
         $this->assertEquals('pending', $guru->status_akun);
         $this->assertEquals('guru', $guru->role);
+        $this->assertNotNull($guru->verification_code);
+        $this->assertEquals(6, strlen($guru->verification_code));
+        $this->assertEquals($testPhone, $guru->phone);
 
-        // Verifikasi email konfirmasi terkirim ke Guru
-        Mail::assertSent(GuruRegistrationPendingMail::class, function ($mail) use ($testEmail) {
-            return $mail->hasTo($testEmail) && $mail->hasSubject('[SIARSIP] Pendaftaran Akun Guru Berhasil - Menunggu Verifikasi');
-        });
-
-        // Verifikasi email pemberitahuan pendaftaran baru terkirim ke Admin
-        Mail::assertSent(AdminNewGuruRegistrationMail::class, function ($mail) {
-            return str_contains($mail->envelope()->subject, 'Pendaftaran Guru Baru:');
+        // Verifikasi email kode verifikasi terkirim ke Guru
+        Mail::assertSent(GuruVerificationCodeMail::class, function ($mail) use ($testEmail, $guru) {
+            return $mail->hasTo($testEmail) &&
+                   $mail->code === $guru->verification_code &&
+                   str_contains($mail->envelope()->subject, $guru->verification_code);
         });
 
         // Cleanup
         $guru->delete();
-        $admin->delete();
     }
 
-    public function test_admin_acc_triggers_approved_email_to_guru(): void
+    public function test_guru_can_verify_code_and_automatically_activate_account(): void
     {
         Mail::fake();
 
-        // 1. Siapkan user admin
         $admin = User::firstOrCreate(
-            ['username' => 'admin_acc_tester'],
+            ['username' => 'admin_test_mail'],
             [
-                'name' => 'Admin ACC Tester',
-                'email' => 'admin.acc@mic-suryanata.sch.id',
+                'name' => 'Admin Test Mail',
+                'email' => 'admin.test.mail@example.com',
                 'password' => Hash::make('password123'),
                 'role' => 'admin',
                 'status_akun' => 'aktif',
             ]
         );
 
-        // 2. Siapkan guru dengan status pending
+        $code = '654321';
         $guru = User::create([
             'name' => 'Ustadzah Siti Aminah, S.Pd',
             'username' => 'siti_aminah_'.time(),
-            'nik' => substr(str_pad((string) rand(100000, 999999), 16, '3203', STR_PAD_LEFT), 0, 16),
+            'phone' => '081234567891',
             'email' => 'siti.aminah.'.time().'@example.com',
             'password' => Hash::make('password123'),
             'role' => 'guru',
             'status_akun' => 'pending',
+            'verification_code' => $code,
+            'verification_code_expires_at' => now()->addMinutes(15),
         ]);
 
-        // 3. Admin melakukan aksi ACC
-        $response = $this->actingAs($admin)->patch(route('admin.gurus.acc', $guru->id));
+        $response = $this->post(route('register.verify.submit'), [
+            'email' => $guru->email,
+            'code' => $code,
+        ]);
 
-        $response->assertRedirect(route('admin.gurus.index'));
+        $response->assertRedirect(route('login'));
         $response->assertSessionHas('success');
 
-        // 4. Verifikasi status guru berubah menjadi 'aktif'
+        // Akun guru otomatis berstatus aktif
         $guru->refresh();
         $this->assertEquals('aktif', $guru->status_akun);
+        $this->assertNotNull($guru->email_verified_at);
+        $this->assertNull($guru->verification_code);
 
-        // 5. Verifikasi email persetujuan (ACC) terkirim ke email guru
+        // Verifikasi email informasi akun terdaftar terkirim ke Guru
         Mail::assertSent(GuruAccountApprovedMail::class, function ($mail) use ($guru) {
             return $mail->hasTo($guru->email) &&
-                   $mail->hasSubject('[SIARSIP] Selamat! Akun Guru Anda Telah Disetujui (ACC)');
+                   str_contains($mail->envelope()->subject, 'Berhasil Terdaftar');
+        });
+
+        // Verifikasi email pemberitahuan pendaftaran baru terkirim ke Admin
+        Mail::assertSent(AdminNewGuruRegistrationMail::class, function ($mail) use ($admin, $guru) {
+            return $mail->hasTo($admin->email) &&
+                   str_contains($mail->envelope()->subject, $guru->name);
         });
 
         // Cleanup
         $guru->delete();
-        $admin->delete();
+    }
+
+    public function test_guru_cannot_verify_with_wrong_code(): void
+    {
+        $guru = User::create([
+            'name' => 'Ustadzah Wrong Code',
+            'username' => 'wrong_code_'.time(),
+            'phone' => '081234567892',
+            'email' => 'wrong.code.'.time().'@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'guru',
+            'status_akun' => 'pending',
+            'verification_code' => '123456',
+            'verification_code_expires_at' => now()->addMinutes(15),
+        ]);
+
+        $response = $this->from(route('register.verify'))->post(route('register.verify.submit'), [
+            'email' => $guru->email,
+            'code' => '999999',
+        ]);
+
+        $response->assertRedirect(route('register.verify'));
+        $response->assertSessionHas('error', 'Kode verifikasi yang Anda masukkan salah.');
+
+        $guru->refresh();
+        $this->assertEquals('pending', $guru->status_akun);
+
+        // Cleanup
+        $guru->delete();
     }
 }

@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Manajemen Dokumen Berkas</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Kelola berkas bukti fisik akreditasi dengan pemisahan Kriteria dan Kategori secara terstruktur.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Kelola berkas bukti fisik arsip madrasah dengan pengelompokan Kategori secara terstruktur.</p>
         </div>
         <div>
             <a href="{{ route('admin.documents.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl text-white bg-brand-700 hover:bg-brand-800 shadow-sm transition-all">
@@ -20,42 +20,9 @@
         </div>
     </div>
 
-    <!-- KRITERIA TABS BAR -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-2xs overflow-x-auto">
-        <div class="flex items-center gap-1.5 min-w-max text-xs font-semibold">
-            @php
-                $isAllCrit = !request('criteria') || request('criteria') == 'ALL';
-            @endphp
-            <a href="{{ route('admin.documents.index', array_merge(request()->except(['criteria', 'page']), ['criteria' => 'ALL'])) }}" 
-               class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all {{ $isAllCrit ? 'bg-brand-700 text-white font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                <span>Semua Kriteria</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $isAllCrit ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
-                    {{ $criterias->sum('documents_count') }}
-                </span>
-            </a>
-
-            @foreach($criterias as $crit)
-                @php
-                    $isActiveCrit = request('criteria') == $crit->id;
-                @endphp
-                <a href="{{ route('admin.documents.index', array_merge(request()->except(['criteria', 'page']), ['criteria' => $crit->id])) }}" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all {{ $isActiveCrit ? 'bg-brand-700 text-white font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
-                   title="{{ $crit->name }}">
-                    <span>{{ $crit->code }}</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $isActiveCrit ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
-                        {{ $crit->documents_count }}
-                    </span>
-                </a>
-            @endforeach
-        </div>
-    </div>
-
     <!-- FILTER TOOLBAR -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
         <form action="{{ route('admin.documents.index') }}" method="GET" class="flex flex-wrap items-end gap-3">
-            @if(request('criteria') && request('criteria') !== 'ALL')
-                <input type="hidden" name="criteria" value="{{ request('criteria') }}">
-            @endif
 
             <div class="flex-1 min-w-[200px]">
                 <label for="search" class="block text-xs font-semibold text-slate-600 mb-1">Cari Judul / Berkas</label>
@@ -84,6 +51,27 @@
                 </select>
             </div>
 
+            <div class="w-48">
+                <label for="uploader" class="block text-xs font-semibold text-slate-600 mb-1">Pengunggah Dokumen</label>
+                <select name="uploader" id="uploader" class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    <option value="">Semua Pengunggah</option>
+                    <option value="admin" {{ request('uploader') == 'admin' ? 'selected' : '' }}>Hanya Admin</option>
+                    <option value="guru" {{ request('uploader') == 'guru' ? 'selected' : '' }}>Hanya Guru (Semua)</option>
+                    @if(isset($gurus) && count($gurus) > 0)
+                        <optgroup label="Pilih Guru Spesifik">
+                            @foreach($gurus as $g)
+                                <option value="user_{{ $g->id }}" {{ request('user_id') == $g->id ? 'selected' : '' }} onclick="document.getElementById('user_id_input').value='{{ $g->id }}'">
+                                    Guru: {{ $g->name }}
+                                </option>
+                            @endforeach
+                        </optgroup>
+                    @endif
+                </select>
+                @if(request('user_id'))
+                    <input type="hidden" name="user_id" id="user_id_input" value="{{ request('user_id') }}">
+                @endif
+            </div>
+
             <div class="flex gap-2">
                 <button type="submit" class="py-2 px-4 text-xs font-bold rounded-lg text-white bg-slate-900 hover:bg-slate-800 transition-colors" title="Terapkan Filter">
                     Filter
@@ -97,23 +85,30 @@
         </form>
     </div>
 
-    @if(request('criteria') || request('category') || request('q'))
+    @if(request('category') || request('uploader') || request('user_id') || request('q'))
         <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="font-semibold text-slate-500">Filter Aktif:</span>
-            
-            @if(request('criteria') && request('criteria') !== 'ALL')
-                @php $critObj = $criterias->firstWhere('id', request('criteria')); @endphp
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 border border-brand-200 font-medium">
-                    Kriteria: {{ $critObj ? $critObj->code : request('criteria') }}
-                    <a href="{{ route('admin.documents.index', request()->except('criteria')) }}" class="hover:text-rose-600 ml-0.5">&times;</a>
-                </span>
-            @endif
 
             @if(request('category') && request('category') !== 'ALL')
                 @php $catObj = $categories->firstWhere('id', request('category')); @endphp
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-medium">
                     Kategori: {{ $catObj ? $catObj->name : request('category') }}
                     <a href="{{ route('admin.documents.index', request()->except('category')) }}" class="hover:text-rose-600 ml-0.5">&times;</a>
+                </span>
+            @endif
+
+            @if(request('uploader'))
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-200 font-medium">
+                    Pengunggah: {{ request('uploader') === 'admin' ? 'Hanya Admin' : 'Hanya Guru' }}
+                    <a href="{{ route('admin.documents.index', request()->except('uploader')) }}" class="hover:text-rose-600 ml-0.5">&times;</a>
+                </span>
+            @endif
+
+            @if(request('user_id'))
+                @php $guruUser = $gurus->firstWhere('id', request('user_id')); @endphp
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-200 font-medium">
+                    Guru: {{ $guruUser ? $guruUser->name : 'ID ' . request('user_id') }}
+                    <a href="{{ route('admin.documents.index', request()->except('user_id')) }}" class="hover:text-rose-600 ml-0.5">&times;</a>
                 </span>
             @endif
 
@@ -136,13 +131,9 @@
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase text-[11px] tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 w-12 text-center">No</th>
-                        <th class="py-3.5 px-4 min-w-[260px]">Judul Dokumen</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap bg-teal-50/40 border-x border-slate-100">
-                            <span class="flex items-center gap-1 text-teal-800">
-                                Kriteria
-                            </span>
-                        </th>
-                        <th class="py-3.5 px-4 min-w-[190px] bg-sky-50/40 border-r border-slate-100">
+                        <th class="py-3.5 px-4 min-w-[240px]">Judul Dokumen</th>
+                        <th class="py-3.5 px-4 min-w-[160px]">Pengunggah</th>
+                        <th class="py-3.5 px-4 min-w-[200px] bg-sky-50/40 border-l border-slate-100">
                             <span class="flex items-center gap-1 text-sky-800">
                                 Kategori
                             </span>
@@ -166,21 +157,31 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap bg-teal-50/20 border-x border-slate-100">
-                                @if($doc->criteria)
-                                    <a href="{{ route('admin.documents.index', ['criteria' => $doc->criteria->id]) }}" 
-                                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200/80 hover:bg-teal-100 transition-colors"
-                                       title="{{ $doc->criteria->name }}">
-                                        <span>{{ $doc->criteria->code }}</span>
-                                    </a>
-                                    <div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[120px]" title="{{ $doc->criteria->name }}">
-                                        {{ $doc->criteria->name }}
-                                    </div>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                @if($doc->user)
+                                    @if($doc->user->role === 'admin')
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                                Admin
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-800">{{ $doc->user->name }}</span>
+                                        </div>
+                                    @else
+                                        <div class="flex flex-col">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                                    Guru
+                                                </span>
+                                                <span class="text-xs font-bold text-slate-800">{{ $doc->user->name }}</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-mono mt-0.5">@ {{ $doc->user->username }}</span>
+                                        </div>
+                                    @endif
                                 @else
-                                    <span class="text-xs text-slate-400 italic">Belum diatur</span>
+                                    <span class="text-xs text-slate-400 italic">Sistem / -</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 bg-sky-50/20 border-r border-slate-100">
+                            <td class="py-4 px-4 bg-sky-50/20 border-l border-slate-100">
                                 @if($doc->category)
                                     <a href="{{ route('admin.documents.index', ['category' => $doc->category->id]) }}" 
                                        class="inline-flex items-center gap-1 text-xs font-bold text-sky-800 hover:text-sky-950 hover:underline">

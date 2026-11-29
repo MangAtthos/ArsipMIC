@@ -69,8 +69,8 @@
                                 {{ $doc->title }}
                             </h4>
                             <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-500">
-                                @if($doc->criteria)
-                                    <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700">{{ $doc->criteria->code }}</span>
+                                @if($doc->category)
+                                    <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700 font-semibold">{{ $doc->category->name }}</span>
                                 @endif
                                 <span>{{ $doc->created_at->diffForHumans() }}</span>
                             </div>

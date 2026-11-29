@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AccessToken;
 use App\Models\Document;
 use App\Models\SiteStatistic;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -16,60 +16,13 @@ class DocumentStreamController extends Controller
     /**
      * Securely stream PDF document directly to browser (inline view).
      */
-    public function stream(Request $request, int|string $id): Response|StreamedResponse
+    public function stream(Request $request, int|string $id): Response|StreamedResponse|RedirectResponse
     {
-        $document = Document::with(['criteria', 'category'])->findOrFail($id);
-
-        // Security check if document is locked
-        if ($document->is_locked) {
-            $isAuthorized = false;
-
-            // 1. Check if logged-in admin
-            if (Auth::check()) {
-                $isAuthorized = true;
-            }
-
-            // 2. Check token in query parameter (e.g. ?token=MIC-XXXX)
-            if (! $isAuthorized && $request->filled('token')) {
-                $tokenStr = strtoupper(trim($request->query('token')));
-                $token = AccessToken::where('token', $tokenStr)->first();
-                if ($token && $token->isValid()) {
-                    $isAuthorized = true;
-                    // Record usage if not already recorded in this request
-                    $token->increment('used_count');
-                    $token->update(['last_used_at' => now()]);
-
-                    // Also store into session
-                    $authorized = $request->session()->get('authorized_tokens', []);
-                    if (! in_array($token->token, $authorized)) {
-                        $authorized[] = $token->token;
-                        $request->session()->put('authorized_tokens', $authorized);
-                    }
-                }
-            }
-
-            // 3. Check active tokens stored in session
-            if (! $isAuthorized && $request->session()->has('authorized_tokens')) {
-                $authorizedSessionTokens = (array) $request->session()->get('authorized_tokens', []);
-                if (! empty($authorizedSessionTokens)) {
-                    $validCount = AccessToken::whereIn('token', $authorizedSessionTokens)
-                        ->where('is_revoked', false)
-                        ->where('expires_at', '>', now())
-                        ->count();
-                    if ($validCount > 0) {
-                        $isAuthorized = true;
-                    }
-                }
-            }
-
-            // If unauthorized, return 403 with friendly page or message
-            if (! $isAuthorized) {
-                return response()->view('errors.document-locked', [
-                    'document' => $document,
-                    'message' => 'Dokumen ini diproteksi ketat oleh Pesantren. Anda memerlukan Token Akses Asesor yang valid dan belum kedaluwarsa untuk membuka berkas ini.',
-                ], 403);
-            }
+        if (! Auth::check()) {
+            return redirect()->route('login');
         }
+
+        $document = Document::with(['category', 'user'])->findOrFail($id);
 
         // Verify physical file exists in private disk
         if (! Storage::disk('local')->exists($document->file_path)) {
@@ -107,45 +60,13 @@ class DocumentStreamController extends Controller
     /**
      * Download document with verification.
      */
-    public function download(Request $request, int|string $id): StreamedResponse|Response
+    public function download(Request $request, int|string $id): StreamedResponse|Response|RedirectResponse
     {
-        $document = Document::findOrFail($id);
-
-        if ($document->is_locked && ! Auth::check()) {
-            $tokenStr = strtoupper(trim($request->query('token', '')));
-            $hasValidToken = false;
-
-            if ($tokenStr) {
-                $token = AccessToken::where('token', $tokenStr)->first();
-                if ($token && $token->isValid()) {
-                    $hasValidToken = true;
-                    $token->increment('used_count');
-                    $token->update(['last_used_at' => now()]);
-
-                    // Store token into session to unlock ALL documents for this session
-                    $authorized = (array) $request->session()->get('authorized_tokens', []);
-                    if (! in_array($token->token, $authorized)) {
-                        $authorized[] = $token->token;
-                        $request->session()->put('authorized_tokens', $authorized);
-                    }
-                }
-            }
-
-            if (! $hasValidToken && $request->session()->has('authorized_tokens')) {
-                $authorized = (array) $request->session()->get('authorized_tokens', []);
-                $hasValidToken = AccessToken::whereIn('token', $authorized)
-                    ->where('is_revoked', false)
-                    ->where('expires_at', '>', now())
-                    ->exists();
-            }
-
-            if (! $hasValidToken) {
-                return response()->view('errors.document-locked', [
-                    'document' => $document,
-                    'message' => 'Dokumen terkunci. Masukkan token akses yang sah untuk mengunduh.',
-                ], 403);
-            }
+        if (! Auth::check()) {
+            return redirect()->route('login');
         }
+
+        $document = Document::findOrFail($id);
 
         if (! Storage::disk('local')->exists($document->file_path)) {
             abort(404, 'Berkas fisik dokumen tidak ditemukan.');

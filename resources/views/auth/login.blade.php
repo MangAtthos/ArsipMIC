@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-900">
+<html lang="id" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Administrator - Repositori Akreditasi MIC Suryanata</title>
-    
+    <title>Login Administrator - Repositori Akreditasi MIC Samarinda</title>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,14 +40,24 @@
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .islamic-pattern {
-            background-color: #0f172a;
-            background-image: radial-gradient(rgba(20, 184, 166, 0.18) 1px, transparent 0);
-            background-size: 24px 24px;
+        .bg-login {
+            background-image: 
+                linear-gradient(180deg, 
+                    rgba(72, 209, 204, 0.95) 0%,      /* #48D1CC */
+                    rgba(125, 226, 222, 0.9) 20%,     /* #7de2de */
+                    rgba(184, 240, 237, 0.85) 45%,    /* #b8f0ed */
+                    rgba(230, 250, 249, 0.8) 72%,     /* #e6faf9 */
+                    rgba(255, 255, 255, 0.75) 100%    /* #ffffff */
+                ), 
+                url('{{ asset("images/4-1.jpg") }}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
         }
     </style>
 </head>
-<body class="h-full flex items-center justify-center p-4 islamic-pattern text-slate-800">
+<body class="h-full flex items-center justify-center p-4 bg-login text-slate-800">
 
     <div class="max-w-md w-full relative z-10">
         <!-- Card Container -->
@@ -66,12 +76,33 @@
                          id="login-mic-logo">
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                    Login Administrator
+                    Portal Login
                 </h1>
                 <p class="text-xs text-slate-500 font-medium mt-1">
-                    Repositori Dokumen Akreditasi Ponpes MIC Suryanata Samarinda
+                    Repositori Dokumen Ponpes MIC Samarinda
                 </p>
             </div>
+
+            <!-- Success Alerts / Password Reset Success Banner -->
+            @if(session('password_reset_success'))
+                <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs shadow-xs">
+                    <div class="font-extrabold mb-1 flex items-center gap-1.5 text-emerald-800">
+                        <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        Kata Sandi Berhasil Diperbarui!
+                    </div>
+                    <p class="text-emerald-700 leading-relaxed font-medium">
+                        Kata sandi akun Anda telah diperbarui. Silakan masuk menggunakan kata sandi baru Anda di bawah ini.
+                    </p>
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div class="mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs">
+                    {{ session('info') }}
+                </div>
+            @endif
 
             <!-- Error Alerts -->
             @if($errors->any())
@@ -108,7 +139,7 @@
                         <input type="text" 
                                id="username" 
                                name="username" 
-                               value="{{ old('username') }}" 
+                               value="{{ old('username', session('password_reset_success')['username'] ?? '') }}" 
                                required 
                                autocomplete="username"
                                autofocus
@@ -119,9 +150,14 @@
 
                 <!-- Password -->
                 <div>
-                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Kata Sandi
-                    </label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            Kata Sandi
+                        </label>
+                        <a href="{{ route('password.request') }}" class="text-xs font-bold text-brand-600 hover:text-brand-800 transition-colors">
+                            Lupa Kata Sandi?
+                        </a>
+                    </div>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,7 +167,6 @@
                         <input type="password" 
                                id="password" 
                                name="password" 
-                               value="password123"
                                required 
                                autocomplete="current-password"
                                placeholder="••••••••" 
@@ -158,7 +193,6 @@
                 </div>
             </form>
 
-
             <div class="mt-6 text-center">
                 <p class="text-xs text-slate-500">Belum memiliki akun guru? 
                     <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-700 transition-colors">
@@ -168,6 +202,53 @@
             </div>
         </div>
     </div>
+
+    <!-- POP UP NOTIFIKASI KATA SANDI BERHASIL DIPERBARUI -->
+    @if(session('password_reset_success'))
+        <div id="passwordSuccessPopup" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-emerald-100 transform transition-all animate-in fade-in zoom-in-95 duration-200">
+                <!-- Icon -->
+                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 border-2 border-emerald-300 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+
+                <span class="inline-block px-3 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider rounded-full mb-2">
+                    Berhasil Diperbarui
+                </span>
+
+                <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">
+                    Kata Sandi Berhasil Diperbarui!
+                </h3>
+                
+                <p class="text-xs text-slate-600 mt-2 mb-6 leading-relaxed">
+                    Alhamdulillah, kata sandi untuk akun <span class="font-bold text-teal-900 font-mono">@<span>{{ session('password_reset_success')['username'] ?? '' }}</span></span> telah berhasil diubah. Silakan masuk menggunakan kata sandi baru Anda.
+                </p>
+
+                <button type="button" 
+                        onclick="dismissPasswordSuccessPopup()" 
+                        class="w-full py-3 px-4 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5">
+                    <span>Masuk Menggunakan Sandi Baru &rarr;</span>
+                </button>
+            </div>
+        </div>
+
+        <script>
+            function dismissPasswordSuccessPopup() {
+                const popup = document.getElementById('passwordSuccessPopup');
+                if (popup) {
+                    popup.classList.add('opacity-0', 'transition-opacity', 'duration-200');
+                    setTimeout(() => popup.remove(), 200);
+                }
+                const pwd = document.getElementById('password');
+                if (pwd) {
+                    pwd.value = '';
+                    pwd.focus();
+                }
+            }
+        </script>
+    @endif
 
 </body>
 </html>

@@ -37,37 +37,19 @@
                 @enderror
             </div>
 
-            <!-- Grid 2 Kolom: Kriteria & Kategori -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Dropdown Kriteria Dinamis -->
-                <div>
-                    <label for="criteria_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Kriteria / Standar <span class="text-rose-500">*</span>
-                    </label>
-                    <select id="criteria_id" name="criteria_id" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                        <option value="">-- Pilih Kriteria --</option>
-                        @foreach($criterias as $crit)
-                            <option value="{{ $crit->id }}" {{ old('criteria_id', $document->criteria_id) == $crit->id ? 'selected' : '' }}>
-                                {{ $crit->code }} - {{ $crit->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Dropdown Kategori Dinamis -->
-                <div>
-                    <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Kategori Dokumen <span class="text-rose-500">*</span>
-                    </label>
-                    <select id="category_id" name="category_id" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                        <option value="">-- Pilih Kategori --</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" {{ old('category_id', $document->category_id) == $cat->id ? 'selected' : '' }}>
-                                {{ $cat->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+            <!-- Kategori Dokumen -->
+            <div>
+                <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Kategori Dokumen <span class="text-rose-500">*</span>
+                </label>
+                <select id="category_id" name="category_id" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    <option value="">-- Pilih Kategori --</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ old('category_id', $document->category_id) == $cat->id ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
 
@@ -97,7 +79,7 @@
                 </div>
 
                 <label for="pdf_file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Ganti File Berkas PDF (Kosongkan jika tidak ingin mengubah file)
+                    Ganti File Berkas PDF (Kosongkan jika tidak ingin mengubah file, Maksimal 5 MB)
                 </label>
                 <input type="file" 
                        id="pdf_file" 

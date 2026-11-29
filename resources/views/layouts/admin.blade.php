@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Panel') - Repositori Akreditasi MIC Suryanata</title>
+    <title>@yield('title', 'Admin Panel') - Repositori Akreditasi MIC Samarinda</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,15 +103,6 @@
                         Struktur Dinamis
                     </div>
 
-                    <!-- Kriteria Akreditasi -->
-                    <a href="{{ route('admin.criterias.index') }}" 
-                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.criterias.*') ? 'bg-gradient-to-r from-teal-800 to-emerald-800 text-white font-bold shadow-md' : 'text-slate-800 hover:bg-white/70 hover:text-teal-950 font-semibold' }}">
-                        <svg class="w-5 h-5 {{ request()->routeIs('admin.criterias.*') ? 'text-white' : 'text-teal-900' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                        </svg>
-                        Kelola Kriteria (9 Standar)
-                    </a>
-
                     <!-- Kategori Berkas -->
                     <a href="{{ route('admin.categories.index') }}" 
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-gradient-to-r from-teal-800 to-emerald-800 text-white font-bold shadow-md' : 'text-slate-800 hover:bg-white/70 hover:text-teal-950 font-semibold' }}">
@@ -133,6 +124,15 @@
                         </svg>
                         Manajemen Guru
                     </a>
+
+                    <!-- Log Aktivitas -->
+                    <a href="{{ route('admin.activity-logs.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.activity-logs.*') ? 'bg-gradient-to-r from-teal-800 to-emerald-800 text-white font-bold shadow-md' : 'text-slate-800 hover:bg-white/70 hover:text-teal-950 font-semibold' }}">
+                        <svg class="w-5 h-5 {{ request()->routeIs('admin.activity-logs.*') ? 'text-white' : 'text-teal-900' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Log Aktivitas (Waktu)
+                    </a>
                 </nav>
             </div>
 
@@ -146,8 +146,8 @@
                             {{ substr(auth()->user()->name ?? 'A', 0, 1) }}
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-900 truncate">{{ auth()->user()->name ?? 'Administrator' }}</p>
-                            <p class="text-[10px] text-slate-600 truncate">{{ auth()->user()->email ?? 'admin@mic.sch.id' }}</p>
+                            <p class="text-xs font-bold text-slate-900 truncate">{{ trim(str_ireplace('Suryanata', '', auth()->user()->name ?? 'Administrator MIC')) }}</p>
+                            <p class="text-[10px] text-slate-600 truncate">{{ (auth()->user() && auth()->user()->email && !str_contains(auth()->user()->email, 'suryanata')) ? auth()->user()->email : 'ponpesmicsmd@gmail.com' }}</p>
                         </div>
                     </div>
                     <form action="{{ route('logout') }}" method="POST">
@@ -168,7 +168,7 @@
             <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 sm:px-8">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-200">
-                        Pondok Pesantren MIC Suryanata Samarinda
+                        Pondok Pesantren MIC Samarinda
                     </span>
                 </div>
 
@@ -192,6 +192,21 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <div class="text-sm font-medium">{{ session('error') }}</div>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="flex items-start gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 shadow-xs mb-6">
+                        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div class="text-sm font-medium">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                 @endif
 
@@ -316,6 +331,57 @@
                 <div class="pt-1">
                     <button type="button" id="global-success-modal-ok-btn" class="w-full px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-teal-800 to-emerald-800 hover:from-teal-900 hover:to-emerald-900 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
                         Selesai
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Centered Error / Warning Pop-up Modal (#fee2e2 to White Gradient Theme) -->
+    <div id="global-error-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+        <!-- Backdrop Overlay -->
+        <div id="global-error-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300 opacity-0"></div>
+
+        <!-- Centered Modal Card -->
+        <div id="global-error-modal-card" class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-rose-200/80 transition-all duration-300 opacity-0 scale-95 z-10">
+            
+            <!-- Header Banner with Rose to White Gradient -->
+            <div class="pt-8 pb-3 px-6 text-center relative" style="background: linear-gradient(180deg, #fee2e2 0%, #fecaca 30%, #fef2f2 65%, #ffffff 100%);">
+                <!-- Close Button (X) -->
+                <button type="button" id="global-error-modal-close-btn" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-white/60 transition-colors" title="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <!-- Warning Emblem -->
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-rose-400 shadow-lg mb-2 animate-bounce">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center text-white shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+                <h3 id="global-error-modal-title" class="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Peringatan / Tindakan Gagal
+                </h3>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="px-6 pb-6 pt-3 text-center space-y-4">
+                <p id="global-error-modal-message" class="text-sm font-semibold text-slate-700 leading-relaxed min-h-[38px] flex items-center justify-center">
+                    Tindakan tidak dapat diproses.
+                </p>
+
+                <div id="error-modal-status-badge" class="p-2.5 bg-rose-50/90 rounded-xl border border-rose-200/80 text-xs text-rose-950 font-semibold flex items-center justify-center gap-2 shadow-2xs">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span id="error-modal-badge-text">Kategori sudah tersedia di dalam sistem</span>
+                </div>
+
+                <div class="pt-1">
+                    <button type="button" id="global-error-modal-ok-btn" class="w-full px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                        Tutup & Perbaiki
                     </button>
                 </div>
             </div>
@@ -470,6 +536,45 @@
                 }, 4500);
             };
 
+            // Error Modal Elements
+            const errorModal = document.getElementById('global-error-modal');
+            const errorBackdrop = document.getElementById('global-error-modal-backdrop');
+            const errorCard = document.getElementById('global-error-modal-card');
+            const errorTitleEl = document.getElementById('global-error-modal-title');
+            const errorMsgEl = document.getElementById('global-error-modal-message');
+            const errorBadgeText = document.getElementById('error-modal-badge-text');
+            const errorOkBtn = document.getElementById('global-error-modal-ok-btn');
+            const errorCloseBtn = document.getElementById('global-error-modal-close-btn');
+
+            function closeErrorModal() {
+                errorBackdrop.classList.add('opacity-0');
+                errorCard.classList.remove('opacity-100', 'scale-100');
+                errorCard.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    errorModal.classList.add('hidden');
+                    errorModal.classList.remove('flex');
+                }, 200);
+            }
+
+            window.showErrorModal = function(message, title = 'Tindakan Gagal', badgeText = 'Kategori telah tersedia di dalam sistem') {
+                if (errorTitleEl) errorTitleEl.textContent = title;
+                if (errorMsgEl) errorMsgEl.textContent = message;
+                if (errorBadgeText) errorBadgeText.textContent = badgeText;
+
+                errorModal.classList.remove('hidden');
+                errorModal.classList.add('flex');
+
+                setTimeout(() => {
+                    errorBackdrop.classList.remove('opacity-0');
+                    errorCard.classList.remove('opacity-0', 'scale-95');
+                    errorCard.classList.add('opacity-100', 'scale-100');
+                }, 10);
+
+                if (errorOkBtn) errorOkBtn.onclick = closeErrorModal;
+                if (errorCloseBtn) errorCloseBtn.onclick = closeErrorModal;
+                if (errorBackdrop) errorBackdrop.onclick = closeErrorModal;
+            };
+
             // Convert existing forms with onsubmit="return confirm(...)"
             function convertConfirmForms() {
                 document.querySelectorAll('form[onsubmit*="confirm("]').forEach(form => {
@@ -539,6 +644,14 @@
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 window.showSuccessWithQuickLoading(@json(session('success')));
+            });
+        </script>
+    @endif
+
+    @if(session('error'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                window.showErrorModal(@json(session('error')), 'Peringatan / Tindakan Gagal');
             });
         </script>
     @endif

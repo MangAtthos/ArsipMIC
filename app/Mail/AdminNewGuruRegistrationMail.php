@@ -27,7 +27,7 @@ class AdminNewGuruRegistrationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[SIARSIP] Pendaftaran Guru Baru: '.$this->guru->name.' (Menunggu ACC)',
+            subject: '[SIARSIP] Informasi: Akun Guru Baru Berhasil Mendaftar - '.$this->guru->name,
         );
     }
 

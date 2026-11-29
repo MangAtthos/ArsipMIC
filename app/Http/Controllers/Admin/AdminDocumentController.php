@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Criteria;
 use App\Models\Document;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +20,7 @@ class AdminDocumentController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Document::with(['criteria', 'category']);
+        $query = Document::with(['category', 'user']);
 
         if ($request->filled('q')) {
             $search = trim($request->get('q'));
@@ -30,14 +30,30 @@ class AdminDocumentController extends Controller
             });
         }
 
+        if ($request->filled('category') && $request->get('category') !== 'ALL') {
+            $query->where('category_id', $request->get('category'));
+        }
+
+        if ($request->filled('uploader')) {
+            if ($request->get('uploader') === 'admin') {
+                $query->whereHas('user', fn ($q) => $q->where('role', 'admin'));
+            } elseif ($request->get('uploader') === 'guru') {
+                $query->whereHas('user', fn ($q) => $q->where('role', 'guru'));
+            }
+        }
+
+        if ($request->filled('user_id') && $request->get('user_id') !== 'ALL') {
+            $query->where('user_id', $request->get('user_id'));
+        }
+
         $documents = $query->latest()->paginate(10)->withQueryString();
-        $criterias = Criteria::withCount('documents')->orderBy('order_index')->get();
         $categories = Category::withCount('documents')->orderBy('name')->get();
+        $gurus = User::where('role', 'guru')->orderBy('name')->get();
 
         return view('admin.documents.index', compact(
             'documents',
-            'criterias',
-            'categories'
+            'categories',
+            'gurus'
         ));
     }
 
@@ -46,13 +62,9 @@ class AdminDocumentController extends Controller
      */
     public function create(): View
     {
-        $criterias = Criteria::orderBy('order_index')->get();
         $categories = Category::orderBy('name')->get();
 
-        return view('admin.documents.create', compact(
-            'criterias',
-            'categories'
-        ));
+        return view('admin.documents.create', compact('categories'));
     }
 
     /**
@@ -60,29 +72,55 @@ class AdminDocumentController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if ($request->hasFile('pdf_file') && ! $request->hasFile('pdf_files')) {
+            $request->merge(['pdf_files' => [$request->file('pdf_file')]]);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'criteria_id' => 'required|exists:criterias,id',
             'category_id' => 'required|exists:categories,id',
-            'pdf_file' => 'required|file|mimes:pdf|max:30720',
+            'pdf_files' => 'required|array|min:1|max:10',
+            'pdf_files.*' => 'required|file|mimes:pdf|max:5120',
             'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Pilih kategori dokumen.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
+            'pdf_files.required' => 'Pilih minimal 1 berkas PDF untuk diunggah.',
+            'pdf_files.array' => 'Format berkas yang diunggah tidak valid.',
+            'pdf_files.min' => 'Pilih minimal 1 berkas PDF.',
+            'pdf_files.max' => 'Jumlah unggahan berkas dibatasi maksimal 10 dokumen sekaligus.',
+            'pdf_files.*.required' => 'Berkas PDF wajib disertakan.',
+            'pdf_files.*.file' => 'Berkas yang diunggah harus berupa file yang valid.',
+            'pdf_files.*.mimes' => 'Semua berkas yang diunggah harus berformat PDF.',
+            'pdf_files.*.max' => 'Ukuran setiap berkas PDF maksimal 5 MB.',
         ]);
 
-        $file = $request->file('pdf_file');
-        $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
-        $filePath = $file->storeAs('documents', $hashedName, 'local');
+        $files = $request->file('pdf_files');
+        $count = count($files);
 
-        Document::create([
-            'user_id' => Auth::id(),
-            'title' => $validated['title'],
-            'criteria_id' => $validated['criteria_id'],
-            'category_id' => $validated['category_id'],
-            'file_path' => $filePath,
-            'description' => $validated['description'],
-        ]);
+        foreach ($files as $index => $file) {
+            $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+            $filePath = $file->storeAs('documents', $hashedName, 'local');
+
+            $docTitle = $count > 1
+                ? $validated['title'].' ('.($index + 1).') - '.pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
+                : $validated['title'];
+
+            Document::create([
+                'user_id' => Auth::id(),
+                'title' => $docTitle,
+                'category_id' => $validated['category_id'],
+                'file_path' => $filePath,
+                'description' => $validated['description'],
+            ]);
+        }
+
+        $successMsg = $count > 1
+            ? "{$count} berkas dokumen berhasil diunggah ke repositori privat."
+            : 'Dokumen berhasil diunggah ke repositori privat.';
 
         return redirect()->route('admin.documents.index')
-            ->with('success', 'Dokumen akreditasi berhasil diunggah ke repositori privat.');
+            ->with('success', $successMsg);
     }
 
     /**
@@ -90,12 +128,10 @@ class AdminDocumentController extends Controller
      */
     public function edit(Document $document): View
     {
-        $criterias = Criteria::orderBy('order_index')->get();
         $categories = Category::orderBy('name')->get();
 
         return view('admin.documents.edit', compact(
             'document',
-            'criterias',
             'categories'
         ));
     }
@@ -107,15 +143,18 @@ class AdminDocumentController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'criteria_id' => 'required|exists:criterias,id',
             'category_id' => 'required|exists:categories,id',
-            'pdf_file' => 'nullable|file|mimes:pdf|max:30720',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:5120',
             'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Pilih kategori dokumen.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
+            'pdf_file.mimes' => 'Berkas yang diunggah harus berformat PDF.',
+            'pdf_file.max' => 'Ukuran berkas PDF maksimal 5 MB.',
         ]);
 
         $data = [
             'title' => $validated['title'],
-            'criteria_id' => $validated['criteria_id'],
             'category_id' => $validated['category_id'],
             'description' => $validated['description'],
         ];
@@ -136,7 +175,7 @@ class AdminDocumentController extends Controller
         $document->update($data);
 
         return redirect()->route('admin.documents.index')
-            ->with('success', 'Dokumen akreditasi berhasil diperbarui.');
+            ->with('success', 'Dokumen berhasil diperbarui.');
     }
 
     /**
@@ -153,6 +192,4 @@ class AdminDocumentController extends Controller
         return redirect()->route('admin.documents.index')
             ->with('success', 'Dokumen berhasil dihapus dari repositori.');
     }
-
-    // toggleLock method removed as it's no longer used
 }

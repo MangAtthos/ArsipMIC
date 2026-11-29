@@ -27,7 +27,7 @@ class GuruAccountApprovedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[SIARSIP] Selamat! Akun Guru Anda Telah Disetujui (ACC)',
+            subject: '[SIARSIP] Selamat! Akun Guru Anda Berhasil Terdaftar & Aktif',
         );
     }
 

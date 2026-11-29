@@ -13,27 +13,17 @@ class Document extends Model
     protected $fillable = [
         'user_id',
         'title',
-        'criteria_id',
         'category_id',
         'file_path',
         'description',
     ];
 
-    // Removed casts not needed anymore
     /**
      * Get the user who uploaded this document.
      */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
-    }
-
-    /**
-     * Get the criteria this document belongs to.
-     */
-    public function criteria(): BelongsTo
-    {
-        return $this->belongsTo(Criteria::class, 'criteria_id');
     }
 
     /**

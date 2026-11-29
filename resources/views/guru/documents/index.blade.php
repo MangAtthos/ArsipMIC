@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Manajemen Dokumen Berkas</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Kelola berkas bukti fisik akreditasi dengan pemisahan Kriteria dan Kategori secara terstruktur.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Kelola berkas bukti fisik arsip madrasah dengan pengelompokan Kategori secara terstruktur.</p>
         </div>
         <div>
             <a href="{{ route('guru.documents.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl text-white bg-brand-700 hover:bg-brand-800 shadow-sm transition-all">
@@ -43,7 +43,7 @@
                 <label for="category" class="block text-xs font-semibold text-slate-600 mb-1">Kategori Berkas</label>
                 <select name="category" id="category" class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
                     <option value="ALL">Semua Kategori</option>
-                    @foreach($categories->whereIn('id', [4, 5]) as $cat)
+                    @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
                             {{ $cat->name }}
                         </option>
@@ -96,12 +96,7 @@
                     <tr>
                         <th class="py-3.5 px-4 w-12 text-center">No</th>
                         <th class="py-3.5 px-4 min-w-[260px]">Judul Dokumen</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap bg-teal-50/40 border-x border-slate-100">
-                            <span class="flex items-center gap-1 text-teal-800">
-                                Kriteria
-                            </span>
-                        </th>
-                        <th class="py-3.5 px-4 min-w-[190px] bg-sky-50/40 border-r border-slate-100">
+                        <th class="py-3.5 px-4 min-w-[190px] bg-sky-50/40 border-l border-slate-100">
                             <span class="flex items-center gap-1 text-sky-800">
                                 Kategori
                             </span>
@@ -125,21 +120,7 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap bg-teal-50/20 border-x border-slate-100">
-                                @if($doc->criteria)
-                                    <a href="{{ route('guru.documents.index', ['criteria' => $doc->criteria->id]) }}" 
-                                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200/80 hover:bg-teal-100 transition-colors"
-                                       title="{{ $doc->criteria->name }}">
-                                        <span>{{ $doc->criteria->code }}</span>
-                                    </a>
-                                    <div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[120px]" title="{{ $doc->criteria->name }}">
-                                        {{ $doc->criteria->name }}
-                                    </div>
-                                @else
-                                    <span class="text-xs text-slate-400 italic">Belum diatur</span>
-                                @endif
-                            </td>
-                            <td class="py-4 px-4 bg-sky-50/20 border-r border-slate-100">
+                            <td class="py-4 px-4 bg-sky-50/20 border-l border-slate-100">
                                 @if($doc->category)
                                     <a href="{{ route('guru.documents.index', ['category' => $doc->category->id]) }}" 
                                        class="inline-flex items-center gap-1 text-xs font-bold text-sky-800 hover:text-sky-950 hover:underline">
@@ -169,7 +150,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-8 text-center text-slate-400">
+                            <td colspan="4" class="p-8 text-center text-slate-400">
                                 Tidak ada data dokumen yang ditemukan sesuai filter yang dipilih.
                             </td>
                         </tr>

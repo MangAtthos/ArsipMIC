@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'username', 'email', 'password', 'role', 'status_akun', 'nik', 'ktp_photo_path'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'username', 'email', 'phone', 'password', 'role', 'status_akun', 'verification_code', 'verification_code_expires_at', 'email_verified_at'])]
+#[Hidden(['password', 'remember_token', 'verification_code'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -20,6 +20,11 @@ class User extends Authenticatable
     public function documents()
     {
         return $this->hasMany(Document::class);
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(ActivityLog::class);
     }
 
     public function isAdmin()
@@ -46,6 +51,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'verification_code_expires_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

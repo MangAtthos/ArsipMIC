@@ -8,10 +8,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Dashboard Repositori Akreditasi
+                Dashboard Repositori Dokumen
             </h1>
             <p class="text-sm text-slate-500 mt-0.5">
-                Panel kontrol terpusat untuk berkas akreditasi, proteksi dokumen, dan manajemen token asesor.
+                Panel kontrol terpusat untuk repositori dokumen dan manajemen arsip madrasah.
             </p>
         </div>
 
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Quick Stats Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <!-- Stat 1: Total Dokumen -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
             <div class="flex items-center justify-between mb-3">
@@ -39,21 +39,35 @@
                 </span>
             </div>
             <div class="text-2xl font-extrabold text-slate-900 mb-1">{{ $stats['total_documents'] }}</div>
-
+            <a href="{{ route('admin.documents.index') }}" class="text-xs font-semibold text-brand-700 hover:text-brand-800">Buka repositori &rarr;</a>
         </div>
 
-        <!-- Stat 4: Struktur Standar -->
+        <!-- Stat 2: Total Guru Terdaftar -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Kriteria & Kategori</span>
-                <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Guru</span>
+                <span class="w-9 h-9 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
                 </span>
             </div>
-            <div class="text-2xl font-extrabold text-slate-900 mb-1">{{ $stats['total_criterias'] }} <span class="text-sm font-semibold text-slate-400">/ {{ $stats['total_categories'] }}</span></div>
-            <p class="text-xs text-slate-400">Dapat dikelola dinamis di admin</p>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">{{ $stats['total_gurus'] ?? 0 }}</div>
+            <a href="{{ route('admin.gurus.index') }}" class="text-xs font-semibold text-purple-600 hover:text-purple-700">Kelola guru &rarr;</a>
+        </div>
+
+        <!-- Stat 3: Total Kategori Dokumen -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Kategori Dokumen</span>
+                <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                    </svg>
+                </span>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mb-1">{{ $stats['total_categories'] }}</div>
+            <a href="{{ route('admin.categories.index') }}" class="text-xs font-semibold text-teal-700 hover:text-teal-800">Kelola kategori &rarr;</a>
         </div>
     </div>
 
@@ -73,14 +87,30 @@
                 @forelse($recentDocuments as $doc)
                     <div class="p-4 hover:bg-slate-50 flex items-center justify-between gap-4 transition-colors">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 mb-1">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                 <span class="text-[10px] font-medium text-slate-400">Public</span>
+                                <span class="text-slate-300">&bull;</span>
+                                @if($doc->user)
+                                    @if($doc->user->role === 'admin')
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                            <svg class="w-3 h-3 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                                            Admin: {{ $doc->user->name }}
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                            <svg class="w-3 h-3 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/></svg>
+                                            Guru: {{ $doc->user->name }}
+                                        </span>
+                                    @endif
+                                @else
+                                    <span class="text-[10px] text-slate-400 italic">Pengunggah: -</span>
+                                @endif
                             </div>
                             <h3 class="text-xs sm:text-sm font-bold text-slate-800 truncate">
                                 {{ $doc->title }}
                             </h3>
                             <p class="text-[11px] text-slate-400 truncate">
-                                {{ $doc->category?->name ?? 'Uncategorized' }} &bull; {{ $doc->criteria?->code ?? '-' }}
+                                {{ $doc->category?->name ?? 'Tanpa Kategori' }}
                             </p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">

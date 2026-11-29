@@ -37,21 +37,22 @@
                 @enderror
             </div>
 
-            <!-- Kategori Dokumen (Kriteria otomatis terkunci) -->
-            <input type="hidden" name="criteria_id" value="4">
-
+            <!-- Kategori Dokumen -->
             <div>
                 <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Kategori Dokumen <span class="text-rose-500">*</span>
                 </label>
-                <select id="category_id" name="category_id" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                <select id="category_id" name="category_id" required class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 @error('category_id') border-rose-400 @enderror">
                     <option value="">-- Pilih Kategori --</option>
-                    @foreach($categories->whereIn('id', [4, 5]) as $cat)
+                    @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ old('category_id', $document->category_id) == $cat->id ? 'selected' : '' }}>
                             {{ $cat->name }}
                         </option>
                     @endforeach
                 </select>
+                @error('category_id')
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Current File Preview & Optional Replace -->
@@ -79,7 +80,7 @@
                 </div>
 
                 <label for="pdf_file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Ganti File Berkas PDF (Kosongkan jika tidak ingin mengubah file)
+                    Ganti File Berkas PDF (Kosongkan jika tidak ingin mengubah file, Maksimal 5 MB)
                 </label>
                 <input type="file" 
                        id="pdf_file" 

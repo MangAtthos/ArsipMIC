@@ -28,12 +28,28 @@ class AdminCategoryController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $name = trim((string) $request->input('name', ''));
+
+        // Cek apakah nama kategori sudah ada persis sebelumnya (case-insensitive)
+        $existing = Category::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($name)])->first();
+        if ($existing) {
+            return redirect()->route('admin.categories.index')
+                ->withInput()
+                ->with('error', 'Pembuatan kategori baru gagal! Kategori "'.$existing->name.'" sudah ada sebelumnya.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
+            'is_for_guru' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Pembuatan kategori baru gagal! Kategori ini sudah ada sebelumnya.',
         ]);
 
+        $validated['name'] = $name;
         $validated['slug'] = Str::slug($validated['name']);
+        $validated['is_for_guru'] = $request->boolean('is_for_guru');
 
         Category::create($validated);
 
@@ -46,12 +62,30 @@ class AdminCategoryController extends Controller
      */
     public function update(Request $request, Category $category): RedirectResponse
     {
+        $name = trim((string) $request->input('name', ''));
+
+        // Cek apakah nama kategori sudah digunakan oleh kategori lain (case-insensitive)
+        $existing = Category::where('id', '!=', $category->id)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [strtolower($name)])
+            ->first();
+        if ($existing) {
+            return redirect()->route('admin.categories.index')
+                ->withInput()
+                ->with('error', 'Pembaruan kategori gagal! Kategori "'.$existing->name.'" sudah digunakan oleh kategori lain.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,'.$category->id,
             'description' => 'nullable|string',
+            'is_for_guru' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Pembaruan kategori gagal! Kategori ini sudah ada sebelumnya.',
         ]);
 
+        $validated['name'] = $name;
         $validated['slug'] = Str::slug($validated['name']);
+        $validated['is_for_guru'] = $request->boolean('is_for_guru');
 
         $category->update($validated);
 

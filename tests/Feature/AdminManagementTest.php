@@ -2,87 +2,28 @@
 
 namespace Tests\Feature;
 
-use App\Models\AccessToken;
 use App\Models\Category;
-use App\Models\Criteria;
 use App\Models\Document;
 use App\Models\User;
 use Tests\TestCase;
 
 class AdminManagementTest extends TestCase
 {
-    /**
-     * Test admin can create, revoke, and reactivate an access token.
-     */
-    public function test_admin_token_management_lifecycle(): void
+    protected function getAdmin(): User
     {
-        $admin = User::first();
-        $this->assertNotNull($admin);
+        $admin = User::where('role', 'admin')->first();
+        if (! $admin) {
+            $admin = User::create([
+                'name' => 'Admin Test',
+                'username' => 'admintest_cat',
+                'email' => 'admintest_cat@example.com',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+                'status_akun' => 'aktif',
+            ]);
+        }
 
-        // 1. Store new token
-        $response = $this->actingAs($admin)->post('/admin/tokens', [
-            'target_user' => 'Asesor BAN-PDM Uji Coba',
-            'duration_type' => '24h',
-            'custom_prefix' => 'MIC-TEST-',
-        ]);
-
-        $response->assertRedirect(route('admin.tokens.index'));
-        $token = AccessToken::where('target_user', 'Asesor BAN-PDM Uji Coba')->first();
-        $this->assertNotNull($token);
-        $this->assertFalse($token->is_revoked);
-        $this->assertTrue($token->isValid());
-
-        // 2. Revoke token
-        $revokeResponse = $this->actingAs($admin)->patch('/admin/tokens/'.$token->id.'/revoke');
-        $revokeResponse->assertRedirect();
-        $token->refresh();
-        $this->assertTrue($token->is_revoked);
-
-        // 3. Reactivate token
-        $reactivateResponse = $this->actingAs($admin)->patch('/admin/tokens/'.$token->id.'/reactivate');
-        $reactivateResponse->assertRedirect();
-        $token->refresh();
-        $this->assertFalse($token->is_revoked);
-
-        // Clean up
-        $token->delete();
-    }
-
-    /**
-     * Test admin can quick-toggle document lock status.
-     */
-    public function test_admin_can_toggle_document_lock_status(): void
-    {
-        $admin = User::first();
-        $document = Document::first();
-        $this->assertNotNull($document);
-
-        $initialStatus = $document->is_locked;
-
-        $response = $this->actingAs($admin)->patch(route('admin.documents.toggle-lock', $document));
-        $response->assertRedirect();
-
-        $document->refresh();
-        $this->assertSame(! $initialStatus, $document->is_locked);
-
-        // Revert to initial state
-        $this->actingAs($admin)->patch(route('admin.documents.toggle-lock', $document));
-        $document->refresh();
-        $this->assertSame($initialStatus, $document->is_locked);
-    }
-
-    /**
-     * Test criteria deletion is blocked when referenced by documents.
-     */
-    public function test_criteria_deletion_blocked_if_has_documents(): void
-    {
-        $admin = User::first();
-        $criteriaWithDocs = Criteria::has('documents')->first();
-        $this->assertNotNull($criteriaWithDocs);
-
-        $response = $this->actingAs($admin)->delete(route('admin.criterias.destroy', $criteriaWithDocs));
-        $response->assertSessionHas('error');
-        $this->assertDatabaseHas('criterias', ['id' => $criteriaWithDocs->id]);
+        return $admin;
     }
 
     /**
@@ -90,38 +31,90 @@ class AdminManagementTest extends TestCase
      */
     public function test_category_deletion_blocked_if_has_documents(): void
     {
-        $admin = User::first();
-        $categoryWithDocs = Category::has('documents')->first();
-        $this->assertNotNull($categoryWithDocs);
+        $admin = $this->getAdmin();
 
-        $response = $this->actingAs($admin)->delete(route('admin.categories.destroy', $categoryWithDocs));
+        $category = Category::firstOrCreate(
+            ['name' => 'Kategori Tes Dokumen'],
+            ['description' => 'Kategori khusus pengujian']
+        );
+
+        $document = Document::create([
+            'title' => 'Dokumen Terikat Kategori',
+            'category_id' => $category->id,
+            'user_id' => $admin->id,
+            'file_path' => 'documents/dummy.pdf',
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.categories.destroy', $category));
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('categories', ['id' => $categoryWithDocs->id]);
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+
+        $document->delete();
+        $category->delete();
     }
 
     /**
-     * Test public asesor token logout terminates the session.
+     * Test creating a category with an identical name fails and returns error notification.
      */
-    public function test_public_token_logout_clears_session(): void
+    public function test_category_duplicate_creation_is_blocked_with_error_notification(): void
     {
-        $admin = User::first();
-        $token = AccessToken::firstOrCreate(
-            ['token' => 'MIC-TESTSESSION'],
-            [
-                'target_user' => 'Asesor Sesi Test',
-                'expires_at' => now()->addDay(),
-                'is_revoked' => false,
-                'used_count' => 0,
-                'created_by' => $admin?->id ?? 1,
-            ]
+        $admin = $this->getAdmin();
+
+        $existing = Category::firstOrCreate(
+            ['name' => 'Surat Keputusan (SK) & Legalitas'],
+            ['description' => 'Kategori eksisting']
         );
-        $token->update(['is_revoked' => false, 'expires_at' => now()->addDay()]);
 
-        // Simulate active session
-        $response = $this->withSession(['authorized_tokens' => [$token->token]])
-            ->post('/token/logout');
+        // Coba buat kategori baru dengan nama yang sama persis
+        $response = $this->actingAs($admin)->post(route('admin.categories.store'), [
+            'name' => 'Surat Keputusan (SK) & Legalitas',
+            'description' => 'Coba tambah kategori duplikat',
+            'is_for_guru' => 0,
+        ]);
 
-        $response->assertRedirect(route('home'));
-        $response->assertSessionMissing('authorized_tokens');
+        $response->assertRedirect(route('admin.categories.index'));
+        $response->assertSessionHas('error');
+        $this->assertStringContainsString('Pembuatan kategori baru gagal', session('error'));
+
+        // Coba buat kategori baru dengan nama yang sama huruf kecil/besar (case-insensitive)
+        $responseCase = $this->actingAs($admin)->post(route('admin.categories.store'), [
+            'name' => 'surat keputusan (sk) & legalitas',
+            'description' => 'Coba tambah kategori duplikat lowercase',
+            'is_for_guru' => 0,
+        ]);
+
+        $responseCase->assertRedirect(route('admin.categories.index'));
+        $responseCase->assertSessionHas('error');
+        $this->assertStringContainsString('Pembuatan kategori baru gagal', session('error'));
+    }
+
+    /**
+     * Test updating a category to another existing category's name is blocked.
+     */
+    public function test_category_duplicate_update_is_blocked_with_error_notification(): void
+    {
+        $admin = $this->getAdmin();
+
+        $cat1 = Category::firstOrCreate(
+            ['name' => 'Kategori Sumber 1'],
+            ['description' => 'Deskripsi 1']
+        );
+        $cat2 = Category::firstOrCreate(
+            ['name' => 'Kategori Sumber 2'],
+            ['description' => 'Deskripsi 2']
+        );
+
+        // Coba ubah cat2 menjadi nama cat1
+        $response = $this->actingAs($admin)->put(route('admin.categories.update', $cat2->id), [
+            'name' => 'Kategori Sumber 1',
+            'description' => 'Ubah jadi nama cat 1',
+        ]);
+
+        $response->assertRedirect(route('admin.categories.index'));
+        $response->assertSessionHas('error');
+        $this->assertStringContainsString('Pembaruan kategori gagal', session('error'));
+
+        $cat1->delete();
+        $cat2->delete();
     }
 }

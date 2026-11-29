@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Panel Guru') - Repositori Akreditasi MIC Suryanata</title>
+    <title>@yield('title', 'Panel Guru') - Repositori Akreditasi MIC Samarinda</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +133,7 @@
             <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 sm:px-8">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-200">
-                        Pondok Pesantren MIC Suryanata Samarinda
+                        Pondok Pesantren MIC Samarinda
                     </span>
                 </div>
 
@@ -157,6 +157,21 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <div class="text-sm font-medium">{{ session('error') }}</div>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="flex items-start gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 shadow-xs mb-6">
+                        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div class="text-sm font-medium">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                 @endif
 

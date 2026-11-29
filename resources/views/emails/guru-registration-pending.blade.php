@@ -15,7 +15,7 @@
                     <tr>
                         <td style="background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%); padding: 32px 30px; text-align: center;">
                             <div style="display: inline-block; padding: 8px 16px; background-color: rgba(255, 255, 255, 0.15); border-radius: 9999px; margin-bottom: 12px;">
-                                <span style="color: #ccfbf1; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">SIARSIP MIC SURYANATA</span>
+                                <span style="color: #ccfbf1; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">SIARSIP MIC</span>
                             </div>
                             <h1 style="color: #ffffff; font-size: 22px; font-weight: 800; margin: 0; line-height: 1.3;">Pendaftaran Akun Diterima</h1>
                             <p style="color: #99f6e4; font-size: 13px; margin: 6px 0 0 0;">Repositori Akreditasi Madrasah & Pondok Pesantren</p>
@@ -30,7 +30,7 @@
                                 Yth. <strong>{{ $user->name }}</strong>,
                             </p>
                             <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #475569;">
-                                Terima kasih telah mendaftarkan akun Anda di portal <strong>SIARSIP MIC Suryanata</strong>. Data pendaftaran dan berkas KTP Anda telah berhasil kami simpan ke dalam sistem.
+                                Terima kasih telah mendaftarkan akun Anda di portal <strong>SIARSIP MIC</strong>. Data pendaftaran dan berkas KTP Anda telah berhasil kami simpan ke dalam sistem.
                             </p>
 
                             <!-- Status Box -->
@@ -83,7 +83,7 @@
                                 Sistem Informasi Arsip & Akreditasi (SIARSIP)
                             </p>
                             <p style="margin: 0; font-size: 11px; color: #94a3b8; line-height: 1.4;">
-                                Pondok Pesantren & Madrasah Istiqamah Cianjur (MIC) Suryanata<br>
+                                Pondok Pesantren & Madrasah Istiqamah Cianjur (MIC) Samarinda<br>
                                 Email ini dibuat secara otomatis oleh sistem, mohon tidak membalas email ini secara langsung.
                             </p>
                         </td>

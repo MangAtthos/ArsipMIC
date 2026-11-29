@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-900">
+<html lang="id" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrasi Guru - Repositori Akreditasi MIC Suryanata</title>
-    
+    <title>Registrasi Guru - Repositori Akreditasi MIC Samarinda</title>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,14 +40,24 @@
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .islamic-pattern {
-            background-color: #0f172a;
-            background-image: radial-gradient(rgba(20, 184, 166, 0.18) 1px, transparent 0);
-            background-size: 24px 24px;
+        .bg-login {
+            background-image: 
+                linear-gradient(180deg, 
+                    rgba(72, 209, 204, 0.95) 0%,      /* #48D1CC */
+                    rgba(125, 226, 222, 0.9) 20%,     /* #7de2de */
+                    rgba(184, 240, 237, 0.85) 45%,    /* #b8f0ed */
+                    rgba(230, 250, 249, 0.8) 72%,     /* #e6faf9 */
+                    rgba(255, 255, 255, 0.75) 100%    /* #ffffff */
+                ), 
+                url('{{ asset("images/4-1.jpg") }}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
         }
     </style>
 </head>
-<body class="h-full flex items-center justify-center p-4 islamic-pattern text-slate-800">
+<body class="h-full flex items-center justify-center p-4 bg-login text-slate-800">
 
     <div class="max-w-2xl w-full relative z-10">
         <!-- Card Container -->
@@ -68,7 +78,7 @@
                     Registrasi Guru
                 </h1>
                 <p class="text-xs text-slate-500 font-medium mt-1">
-                    Repositori Dokumen Akreditasi Ponpes MIC Suryanata Samarinda
+                    Repositori Dokumen Akreditasi Ponpes MIC Samarinda
                 </p>
             </div>
 
@@ -129,20 +139,19 @@
                         </div>
                     </div>
 
-                    <!-- NIK -->
+                    <!-- Phone -->
                     <div>
-                        <label for="nik" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            NIK (Nomor Induk Kependudukan)
+                        <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Nomor HP
                         </label>
                         <div class="relative">
-                            <input type="text" 
-                                   id="nik" 
-                                   name="nik" 
-                                   value="{{ old('nik') }}" 
+                            <input type="tel" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="{{ old('phone') }}" 
                                    required 
-                                   pattern="[0-9]{16}"
-                                   title="NIK harus 16 digit angka"
-                                   placeholder="16 digit angka NIK KTP Anda" 
+                                   autocomplete="tel"
+                                   placeholder="08xxxxxxxxxx" 
                                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-900">
                         </div>
                     </div>
@@ -159,7 +168,7 @@
                                    value="{{ old('email') }}" 
                                    required 
                                    autocomplete="email"
-                                   placeholder="email@mic-suryanata.sch.id" 
+                                   placeholder="nama@email.com" 
                                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-900">
                         </div>
                     </div>
@@ -193,22 +202,6 @@
                                    autocomplete="new-password"
                                    placeholder="Ketik ulang kata sandi" 
                                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-900">
-                        </div>
-                    </div>
-
-                    <!-- KTP Photo (Spans 2 columns) -->
-                    <div class="sm:col-span-2">
-                        <label for="ktp_photo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Foto KTP Asli
-                        </label>
-                        <div class="relative">
-                            <input type="file" 
-                                   id="ktp_photo" 
-                                   name="ktp_photo" 
-                                   required 
-                                   accept="image/jpeg,image/png,image/jpg"
-                                   class="w-full px-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-900 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
-                            <p class="text-[10px] text-slate-500 mt-1">*Format: JPG, JPEG, PNG. Maks: 2MB</p>
                         </div>
                     </div>
                 </div>

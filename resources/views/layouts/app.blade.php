@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Repositori Dokumen Akreditasi') - Ponpes MIC Suryanata Samarinda</title>
+    <title>@yield('title', 'Repositori Dokumen Akreditasi') - Ponpes MIC Samarinda</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +89,7 @@
                         <div class="relative shrink-0 w-12 h-12 flex items-center justify-center">
                             <img src="{{ asset('images/logo-mic.png') }}" 
                                  onerror="this.onerror=null; this.src='{{ asset('images/logo-placeholder.svg') }}';" 
-                                 alt="Logo Ponpes MIC Suryanata" 
+                                 alt="Logo Ponpes MIC Samarinda" 
                                  class="w-12 h-12 rounded-xl p-0.5 bg-white border border-brand-200 shadow-xs object-contain"
                                  style="width: 48px; height: 48px; max-width: 48px; max-height: 48px; object-fit: contain;"
                                  id="header-mic-logo">
@@ -106,7 +106,7 @@
                                 Repositori Akreditasi Resmi
                             </span>
                             <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight group-hover:text-brand-700 transition-colors">
-                                Ponpes MIC Suryanata Samarinda
+                                Ponpes MIC Samarinda
                             </h1>
                             <p class="text-xs text-slate-500 font-medium">Muslimin Indonesia Center (MA &bull; MTs &bull; Madin &bull; Ponpes)</p>
                         </div>
@@ -198,12 +198,12 @@
                              class="w-11 h-11 rounded-xl p-1 bg-white object-contain shadow-xs border border-teal-200"
                              style="width: 44px; height: 44px; max-width: 44px; max-height: 44px; object-fit: contain;">
                         <div>
-                            <h3 class="text-slate-900 font-extrabold text-base tracking-tight">Ponpes MIC Suryanata Samarinda</h3>
+                            <h3 class="text-slate-900 font-extrabold text-base tracking-tight">Ponpes MIC Samarinda</h3>
                             <p class="text-xs text-teal-800 font-bold">Muslimin Indonesia Center Samarinda</p>
                         </div>
                     </div>
                     <p class="text-sm text-slate-700 leading-relaxed max-w-md font-medium">
-                        Sistem Repositori Digital Dokumen Akreditasi Terpadu untuk menunjang keterbukaan data asesmen akreditasi BAN-PDM dan Kementerian Agama di lingkungan Pondok Pesantren MIC Suryanata.
+                        Sistem Repositori Digital Dokumen Akreditasi Terpadu untuk menunjang keterbukaan data asesmen akreditasi BAN-PDM dan Kementerian Agama di lingkungan Pondok Pesantren MIC Samarinda.
                     </p>
                     <div class="text-xs text-slate-700 space-y-2 pt-1 font-medium">
                         <div class="flex items-start gap-2">
@@ -217,7 +217,7 @@
                             <svg class="w-4 h-4 text-teal-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
-                            <span>akreditasi@mic-suryanata.sch.id / sekretariat.mic@gmail.com</span>
+                            <span>ponpesmicsmd@gmail.com</span>
                         </div>
                     </div>
                 </div>
@@ -245,28 +245,26 @@
                     </ul>
                 </div>
 
-                <!-- Keamanan & Asesor Info -->
+                <!-- Keamanan Dokumen -->
                 <div>
                     <h4 class="text-slate-900 font-extrabold text-sm mb-4 tracking-wider uppercase">Keamanan Dokumen</h4>
                     <p class="text-xs text-slate-700 font-medium leading-relaxed mb-3">
-                        Dokumen berkas akreditasi disimpan di private server storage dan hanya dialirkan secara aman (streaming) kepada asesor berwenang melalui sistem token akses dinamis.
+                        Seluruh berkas arsip disimpan pada penyimpanan privat (private storage) dan hanya dapat diakses secara aman oleh civitas madrasah yang terotentikasi.
                     </p>
                     <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-teal-300 text-xs text-teal-950 font-bold shadow-xs backdrop-blur-xs">
                         <svg class="w-4 h-4 text-teal-700" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                         </svg>
-                        <span>Enkripsi Alur Streaming</span>
+                        <span>Penyimpanan Terproteksi</span>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Copyright -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-teal-950 font-semibold gap-4">
-                <p>&copy; {{ date('Y') }} Pondok Pesantren Muslimin Indonesia Center (MIC) Suryanata Samarinda. Seluruh hak cipta dilindungi.</p>
+                <p>&copy; {{ date('Y') }} Pondok Pesantren Muslimin Indonesia Center (MIC) Samarinda. Seluruh hak cipta dilindungi.</p>
                 <div class="flex items-center gap-4 text-slate-700 font-medium">
-                    <span>Standar 9 Kriteria BAN-PDM & Kemenag</span>
-                    <span>&bull;</span>
-                    <span>Sistem Akreditasi 2026</span>
+                    <span>Sistem Informasi Arsip Digital</span>
                 </div>
             </div>
         </div>

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
-use App\Models\Criteria;
 use App\Models\Document;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -21,49 +20,23 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['username' => 'admin'],
             [
-                'name' => 'Administrator MIC Suryanata',
-                'email' => 'admin@mic-suryanata.sch.id',
-                'password' => Hash::make('password'),
+                'name' => 'Administrator MIC',
+                'phone' => '081234567899',
+                'email' => 'ponpesmicsmd@gmail.com',
+                'password' => Hash::make('admin123'),
                 'role' => 'admin',
                 'status_akun' => 'aktif',
                 'email_verified_at' => now(),
             ]
         );
 
-        // 2. Kriteria / Standar Akreditasi
-        $criteriasData = [
-            [
-                'code' => 'K1',
-                'name' => 'Visi, Misi, Tujuan dan Strategi',
-                'description' => 'Dokumen perumusan, sosialisasi, dan ketercapaian visi misi Pondok Pesantren MIC Suryanata',
-                'order_index' => 1,
-            ],
-            [
-                'code' => 'K2',
-                'name' => 'Tata Kelola, Kepemimpinan dan Kerjasama',
-                'description' => 'Struktur organisasi pondok, tata kelola madrasah, SOP, dan MoU kerjasama antar lembaga',
-                'order_index' => 2,
-            ],
-            // ... (I will include a few to keep it brief)
-            [
-                'code' => 'K3',
-                'name' => 'Mahasantri & Kesiswaan',
-                'description' => 'Sistem seleksi santri baru, pembinaan kedisiplinan, tahfidz, dan kegiatan ekstrakurikuler',
-                'order_index' => 3,
-            ],
-        ];
-
-        $criteriaMap = [];
-        foreach ($criteriasData as $item) {
-            $c = Criteria::updateOrCreate(['code' => $item['code']], $item);
-            $criteriaMap[$item['code']] = $c->id;
-        }
-
-        // 3. Kategori Berkas
+        // 2. Kategori Berkas
         $categoriesData = [
-            ['name' => 'Surat Keputusan (SK) & Legalitas', 'description' => 'SK Kemenag, SK Yayasan, SK Pengangkatan Guru'],
-            ['name' => 'Kurikulum & Silabus (KOM)', 'description' => 'Kurikulum Operasional Madrasah dan perangkat ajar'],
-            ['name' => 'Laporan Evaluasi Diri (LED)', 'description' => 'Dokumen evaluasi kinerja dan instrumen akreditasi'],
+            ['name' => 'Surat Keputusan (SK) & Legalitas', 'description' => 'SK Kemenag, SK Yayasan, SK Pengangkatan Guru', 'is_for_guru' => false],
+            ['name' => 'Kurikulum & Silabus (KOM)', 'description' => 'Kurikulum Operasional Madrasah dan perangkat ajar', 'is_for_guru' => true],
+            ['name' => 'Laporan Evaluasi Diri (LED)', 'description' => 'Dokumen evaluasi kinerja dan instrumen akreditasi', 'is_for_guru' => false],
+            ['name' => 'Rencana Pelaksanaan Pembelajaran (RPP/Modul Ajar)', 'description' => 'Perangkat ajar modul pembelajaran oleh guru', 'is_for_guru' => true],
+            ['name' => 'Sertifikat & Piagam Penghargaan', 'description' => 'Sertifikat pelatihan, workshop, atau prestasi guru', 'is_for_guru' => true],
         ];
 
         $categoryMap = [];
@@ -72,15 +45,15 @@ class DatabaseSeeder extends Seeder
             $categoryMap[$cat['name']] = $created->id;
         }
 
-        // 4. Sample PDF generation in private storage
+        // 3. Sample PDF generation in private storage
         $generateSamplePdf = function ($title) {
             $cleanTitle = substr(preg_replace('/[^A-Za-z0-9 _-]/', '', $title), 0, 45);
             $pdf = "%PDF-1.4\n";
             $pdf .= "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n";
             $pdf .= "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n";
             $pdf .= "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n";
-            $streamContent = "BT /F1 20 Tf 50 720 Td (PONDOK PESANTREN MIC SURYANATA SAMARINDA) Tj ET\n";
-            $streamContent .= "BT /F1 14 Tf 50 690 Td (REPOSITORI AKREDITASI RESMI) Tj ET\n";
+            $streamContent = "BT /F1 20 Tf 50 720 Td (PONDOK PESANTREN MIC SAMARINDA) Tj ET\n";
+            $streamContent .= "BT /F1 14 Tf 50 690 Td (REPOSITORI ARSIP RESMI) Tj ET\n";
             $streamContent .= 'BT /F1 12 Tf 50 650 Td (Judul Dokumen: '.$cleanTitle.") Tj ET\n";
             $streamContent .= "BT /F1 10 Tf 50 620 Td (Status: Terverifikasi oleh Tim Penjaminan Mutu Internal) Tj ET\n";
             $streamContent .= 'BT /F1 10 Tf 50 600 Td (Tanggal Generate: '.date('d F Y').") Tj ET\n";
@@ -95,19 +68,17 @@ class DatabaseSeeder extends Seeder
         // Ensure storage directory exists
         Storage::disk('local')->makeDirectory('documents');
 
-        // 5. Dokumen Contoh
+        // 4. Dokumen Contoh
         $documentsData = [
             [
-                'title' => 'SK Izin Operasional dan Pendirian MA MIC Suryanata Samarinda',
-                'criteria_code' => 'K1',
+                'title' => 'SK Izin Operasional dan Pendirian MA MIC Samarinda',
                 'category_name' => 'Surat Keputusan (SK) & Legalitas',
-                'description' => 'Surat Keputusan Kementerian Agama tentang izin operasional Madrasah Aliyah MIC Suryanata Samarinda.',
+                'description' => 'Surat Keputusan Kementerian Agama tentang izin operasional Madrasah Aliyah MIC Samarinda.',
             ],
             [
-                'title' => 'Laporan Evaluasi Diri (LED) Akreditasi BAN-PDM MA MIC',
-                'criteria_code' => 'K2',
+                'title' => 'Laporan Evaluasi Diri (LED) Akreditasi MA MIC',
                 'category_name' => 'Laporan Evaluasi Diri (LED)',
-                'description' => 'Instrumen Laporan Evaluasi Diri lengkap 9 Kriteria untuk asesmen kecukupan akreditasi.',
+                'description' => 'Instrumen Laporan Evaluasi Diri lengkap untuk asesmen kecukupan madrasah.',
             ],
         ];
 
@@ -123,7 +94,6 @@ class DatabaseSeeder extends Seeder
                 ['title' => $doc['title']],
                 [
                     'user_id' => $admin->id,
-                    'criteria_id' => $criteriaMap[$doc['criteria_code']] ?? null,
                     'category_id' => $categoryMap[$doc['category_name']] ?? null,
                     'file_path' => $filePath,
                     'description' => $doc['description'],

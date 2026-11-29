@@ -12,7 +12,7 @@
         </div>
 
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-3">
-            Status Dokumen: Terkunci (Perlu Token Akses)
+            Status Dokumen: Terproteksi
         </span>
 
         <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-3">
@@ -20,26 +20,23 @@
         </h2>
 
         <p class="text-sm text-slate-600 leading-relaxed max-w-md mx-auto mb-6">
-            {{ $message ?? 'Dokumen ini diproteksi ketat. Berkas PDF hanya dapat dialirkan ke peramban jika Anda memasukkan Token Akses Asesor yang sah dan belum kedaluwarsa.' }}
+            {{ $message ?? 'Dokumen ini diproteksi ketat. Silakan login menggunakan akun terverifikasi untuk membuka berkas ini.' }}
         </p>
 
         @if(isset($document))
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-md mx-auto mb-6 text-left">
                 <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Dokumen yang Dituju</div>
                 <div class="text-sm font-bold text-slate-800">{{ $document->title }}</div>
-                <div class="text-xs text-slate-500 mt-1">Unit: {{ $document->unit }} &bull; Tahun: {{ $document->year }}</div>
+                <div class="text-xs text-slate-500 mt-1">Kategori: {{ $document->category ? $document->category->name : 'Umum' }}</div>
             </div>
         @endif
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="{{ route('home') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-brand-700 to-teal-600 hover:from-brand-800 hover:to-teal-700 shadow-sm transition-all">
+            <a href="{{ route('login') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-brand-700 to-teal-600 hover:from-brand-800 hover:to-teal-700 shadow-sm transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                 </svg>
-                Kembali ke Katalog Dokumen
-            </a>
-            <a href="{{ route('login') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors">
-                Login Sebagai Admin
+                Masuk ke Akun
             </a>
         </div>
     </div>

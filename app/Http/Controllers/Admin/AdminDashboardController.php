@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Criteria;
 use App\Models\Document;
+use App\Models\User;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
@@ -17,12 +17,12 @@ class AdminDashboardController extends Controller
     {
         $stats = [
             'total_documents' => Document::count(),
-            'total_criterias' => Criteria::count(),
             'total_categories' => Category::count(),
+            'total_gurus' => User::where('role', 'guru')->count(),
         ];
 
-        // Recent documents
-        $recentDocuments = Document::with(['criteria', 'category'])
+        // Recent documents with uploader
+        $recentDocuments = Document::with(['category', 'user'])
             ->latest()
             ->take(6)
             ->get();

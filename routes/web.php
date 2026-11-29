@@ -1,11 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminCategoryController;
-use App\Http\Controllers\Admin\AdminCriteriaController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDocumentController;
 use App\Http\Controllers\Admin\AdminGuruController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DocumentStreamController;
 use App\Http\Controllers\Guru\GuruDashboardController;
 use App\Http\Controllers\Guru\GuruDocumentController;
@@ -35,7 +36,18 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
-Route::get('/register/pending', [AuthController::class, 'pending'])->name('register.pending');
+Route::get('/register/verify', [AuthController::class, 'showVerificationForm'])->name('register.verify');
+Route::post('/register/verify', [AuthController::class, 'verifyCode'])->name('register.verify.submit');
+Route::post('/register/resend-code', [AuthController::class, 'resendVerificationCode'])->name('register.verify.resend');
+Route::get('/register/pending', function () {
+    return redirect()->route('register.verify');
+})->name('register.pending');
+
+// Password Reset Routes (Lupa Kata Sandi Mandiri Guru)
+Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -50,14 +62,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     // Document Management (CRUD & Secure Private Storage)
     Route::resource('documents', AdminDocumentController::class);
 
-    // Dynamic Criteria & Category Management
-    Route::resource('criterias', AdminCriteriaController::class)->except(['create', 'show', 'edit']);
+    // Dynamic Category Management
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
 
     // Kelola Guru (Admin Use Case)
     Route::get('/gurus', [AdminGuruController::class, 'index'])->name('gurus.index');
-    Route::patch('/gurus/{user}/acc', [AdminGuruController::class, 'acc'])->name('gurus.acc');
+    Route::patch('/gurus/{user}/reset-password', [AdminGuruController::class, 'resetPassword'])->name('gurus.reset-password');
     Route::delete('/gurus/{user}', [AdminGuruController::class, 'destroy'])->name('gurus.destroy');
+    Route::post('/gurus/activity', [AdminGuruController::class, 'activity'])->name('gurus.activity');
+
+    // Log Aktivitas Login & Logout Pengguna (Khusus Admin)
+    Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
 });
 
 /*

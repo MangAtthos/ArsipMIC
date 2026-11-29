@@ -13,7 +13,8 @@ class GuruDashboardController extends Controller
         $userId = Auth::id();
 
         $totalDocuments = Document::where('user_id', $userId)->count();
-        $recentDocuments = Document::where('user_id', $userId)
+        $recentDocuments = Document::with('category')
+            ->where('user_id', $userId)
             ->latest()
             ->take(5)
             ->get();

@@ -4,20 +4,20 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Criteria;
 use App\Models\Document;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class GuruDocumentController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Document::with(['criteria', 'category'])
+        $query = Document::with(['category'])
             ->where('user_id', Auth::id());
 
         if ($request->filled('q')) {
@@ -28,53 +28,80 @@ class GuruDocumentController extends Controller
             });
         }
 
+        if ($request->filled('category') && $request->get('category') !== 'ALL') {
+            $query->where('category_id', $request->get('category'));
+        }
+
         $documents = $query->latest()->paginate(10)->withQueryString();
-        $criterias = Criteria::orderBy('order_index')->get();
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::where('is_for_guru', true)->orderBy('name')->get();
 
         return view('guru.documents.index', compact(
             'documents',
-            'criterias',
             'categories'
         ));
     }
 
     public function create(): View
     {
-        $criterias = Criteria::orderBy('order_index')->get();
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::where('is_for_guru', true)->orderBy('name')->get();
 
-        return view('guru.documents.create', compact(
-            'criterias',
-            'categories'
-        ));
+        return view('guru.documents.create', compact('categories'));
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->hasFile('pdf_file') && ! $request->hasFile('pdf_files')) {
+            $request->merge(['pdf_files' => [$request->file('pdf_file')]]);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'criteria_id' => 'required|exists:criterias,id',
-            'category_id' => 'required|exists:categories,id',
-            'pdf_file' => 'required|file|mimes:pdf|max:30720',
+            'category_id' => [
+                'required',
+                Rule::exists('categories', 'id')->where(fn ($q) => $q->where('is_for_guru', true)),
+            ],
+            'pdf_files' => 'required|array|min:1|max:10',
+            'pdf_files.*' => 'required|file|mimes:pdf|max:5120',
             'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Pilih kategori dokumen.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid atau belum diizinkan untuk Guru.',
+            'pdf_files.required' => 'Pilih minimal 1 berkas PDF untuk diunggah.',
+            'pdf_files.array' => 'Format berkas yang diunggah tidak valid.',
+            'pdf_files.min' => 'Pilih minimal 1 berkas PDF.',
+            'pdf_files.max' => 'Jumlah unggahan berkas dibatasi maksimal 10 dokumen sekaligus.',
+            'pdf_files.*.required' => 'Berkas PDF wajib disertakan.',
+            'pdf_files.*.file' => 'Berkas yang diunggah harus berupa file yang valid.',
+            'pdf_files.*.mimes' => 'Semua berkas yang diunggah harus berformat PDF.',
+            'pdf_files.*.max' => 'Ukuran setiap berkas PDF maksimal 5 MB.',
         ]);
 
-        $file = $request->file('pdf_file');
-        $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
-        $filePath = $file->storeAs('documents', $hashedName, 'local');
+        $files = $request->file('pdf_files');
+        $count = count($files);
 
-        Document::create([
-            'user_id' => Auth::id(),
-            'title' => $validated['title'],
-            'criteria_id' => $validated['criteria_id'],
-            'category_id' => $validated['category_id'],
-            'file_path' => $filePath,
-            'description' => $validated['description'],
-        ]);
+        foreach ($files as $index => $file) {
+            $hashedName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+            $filePath = $file->storeAs('documents', $hashedName, 'local');
+
+            $docTitle = $count > 1
+                ? $validated['title'].' ('.($index + 1).') - '.pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
+                : $validated['title'];
+
+            Document::create([
+                'user_id' => Auth::id(),
+                'title' => $docTitle,
+                'category_id' => $validated['category_id'],
+                'file_path' => $filePath,
+                'description' => $validated['description'],
+            ]);
+        }
+
+        $successMsg = $count > 1
+            ? "{$count} berkas dokumen berhasil diunggah."
+            : 'Dokumen berhasil diunggah.';
 
         return redirect()->route('guru.documents.index')
-            ->with('success', 'Dokumen akreditasi berhasil diunggah.');
+            ->with('success', $successMsg);
     }
 
     public function edit(Document $document): View
@@ -83,12 +110,13 @@ class GuruDocumentController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $criterias = Criteria::orderBy('order_index')->get();
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::where('is_for_guru', true)
+            ->when($document->category_id, fn ($q) => $q->orWhere('id', $document->category_id))
+            ->orderBy('name')
+            ->get();
 
         return view('guru.documents.edit', compact(
             'document',
-            'criterias',
             'categories'
         ));
     }
@@ -101,15 +129,23 @@ class GuruDocumentController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'criteria_id' => 'required|exists:criterias,id',
-            'category_id' => 'required|exists:categories,id',
-            'pdf_file' => 'nullable|file|mimes:pdf|max:30720',
+            'category_id' => [
+                'required',
+                Rule::exists('categories', 'id')->where(function ($q) use ($document) {
+                    $q->where('is_for_guru', true)->orWhere('id', $document->category_id);
+                }),
+            ],
+            'pdf_file' => 'nullable|file|mimes:pdf|max:5120',
             'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Pilih kategori dokumen.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid atau belum diizinkan untuk Guru.',
+            'pdf_file.mimes' => 'Berkas yang diunggah harus berformat PDF.',
+            'pdf_file.max' => 'Ukuran berkas PDF maksimal 5 MB.',
         ]);
 
         $data = [
             'title' => $validated['title'],
-            'criteria_id' => $validated['criteria_id'],
             'category_id' => $validated['category_id'],
             'description' => $validated['description'],
         ];
@@ -128,7 +164,7 @@ class GuruDocumentController extends Controller
         $document->update($data);
 
         return redirect()->route('guru.documents.index')
-            ->with('success', 'Dokumen akreditasi berhasil diperbarui.');
+            ->with('success', 'Dokumen berhasil diperbarui.');
     }
 
     public function destroy(Document $document): RedirectResponse

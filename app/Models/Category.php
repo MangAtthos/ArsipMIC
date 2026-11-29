@@ -15,7 +15,20 @@ class Category extends Model
         'name',
         'slug',
         'description',
+        'is_for_guru',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_for_guru' => 'boolean',
+        ];
+    }
 
     protected static function boot()
     {
